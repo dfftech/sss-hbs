@@ -1,0 +1,13 @@
+{
+  "name": "{{{app}}}",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Microfrontend built with shared-lib-web: single-spa lifecycles (src/main.tsx), runs alone with npm run dev.",
+  "scripts": {
+    "dev": "vite --port {{{port}}}",
+    "build": "tsc -p tsconfig.json && vite build",
+    "serve": "vite build && vite preview --port {{{previewPort}}}",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

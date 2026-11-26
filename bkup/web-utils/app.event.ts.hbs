@@ -1,20 +1,6 @@
 /* eslint-disable */
 import { signal } from '@preact/signals-react';
 
-export const cartCount = signal<number>(0);
-export const cartItemsSignal = signal<Record<string, number>>({});
-export const cartDrawerOpen = signal<boolean>(false);
-export const allProductsSignal = signal<any[]>([]);
-
-export const updateCart = (items: Record<string, number>) => {
-  cartItemsSignal.value = items;
-  cartCount.value = Object.values(items).reduce((sum, qty) => sum + qty, 0);
-};
-
-export const clearCart = () => {
-  cartItemsSignal.value = {};
-  cartCount.value = 0;
-};
 
 import { AppStorage, SESSION_INFO, TOKEN, GOOGLE_ACCESS_TOKEN } from './app.storage';
 import { AppRouter } from './app.router';

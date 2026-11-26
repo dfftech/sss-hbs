@@ -1,0 +1,40 @@
+# {{{app}}}
+
+Multi-tenant service built on [shared-lib-pg](https://www.npmjs.com/package/shared-lib-pg) (Bun, Elysia 2.0, Drizzle
+ORM, PostgreSQL per tenant, Kafka logs, JWT). Created by `ms-shell-lib-pg.sh`.
+
+```
+src/
+├── config.ts      appConfig: AppConfig from env() ({{{base}}}_ prefix) + MODULES list
+├── main.ts        new Application(appConfig).start()
+├── log-tail.ts    prints the Kafka logs per tenant
+└── modules/       health: module → controller → service (add yours: module → controller → service → repository → entity)
+sql/               0000-core.sql (tenant registry core.tenants), 0001-tenants.sql (tenant schemas)
+docs/rest/         requests for the VS Code REST Client
+tests/             bun test (add your tests here)
+```
+
+## Run
+
+```bash
+cp .env.example .env     # Bun loads .env by itself
+bun install
+bun run dev              # http://localhost:{{{port}}}
+bun run logs             # second terminal: the Kafka logs
+```
+
+```bash
+curl -s localhost:{{{port}}}/health
+curl -s localhost:{{{port}}}/health/acme     # pings the database of tenant acme
+```
+
+`BASE_NAME={{{base}}}` makes `env("DB_URL")` read `{{{base}}}_DB_URL`. No `x-tenant-id` → `400 TENANT_REQUIRED`,
+unknown tenant → `404 TENANT_NOT_FOUND`. Add a module = a folder under `src/modules/` + one line in `MODULES`
+(`src/config.ts`). See `CODING_RULES.md` and `.agent/skills/` for the code style.
+
+## Checks
+
+```bash
+bun run typecheck
+bun run test
+```

@@ -1,0 +1,17 @@
+# {{{app}}}
+
+MFE shell (type **shell**) built with [shared-lib-web](https://www.npmjs.com/package/shared-lib-web) and single-spa.
+App key (base name): **{{{base}}}** — use the SAME base name in every MFE, so they share the theme, language and session.
+
+```bash
+npm install
+npm run dev      # http://localhost:{{{port}}}
+npm run build    # -> dist/
+```
+
+- `public/env.js` — runtime settings: `REACT_APP_{{{base}}}_API_BASE_URL`
+- `public/env.mfe.js` — the MFEs: `{ id, path, url, render, isAuth }` (change per environment, no build needed)
+- `src/config.ts` — shell config (app key, languages, themes, layout, http, menu)
+- `src/shell.tsx` — provider, AppLayout / AsideLayout, shell pages; MFEs mount in `<div id="mfe-body">`
+- `src/mfe.ts` — single-spa registration; `src/session.ts` — sign out and the menu
+- No login in the shell: signed out it shows the auth MFE (`env.mfe.js` entry with `isAuth: true`)

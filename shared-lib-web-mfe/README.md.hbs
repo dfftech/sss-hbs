@@ -1,0 +1,21 @@
+# {{{app}}}
+
+Microfrontend (type **mfe**) built with [shared-lib-web](https://www.npmjs.com/package/shared-lib-web) and single-spa.
+App key (base name): **{{{base}}}** — the same as the shell, so the MFE reads the shell's theme, language and session.
+
+```bash
+npm install
+npm run dev      # http://localhost:{{{port}}}  (alone, hot reload)
+npm run serve    # http://localhost:{{{previewPort}}}/{{{app}}}.js  (built)
+```
+
+Add it to the shell's `public/env.mfe.js`:
+
+```js
+{ id: '@{{{baseLower}}}/{{{app}}}', path: '/{{{app}}}', url: 'http://localhost:{{{port}}}/src/main.tsx', render: 'mfe-body' },
+```
+
+- `public/env.js` — runtime settings when it runs alone: `REACT_APP_{{{base}}}_API_BASE_URL` (inside the shell the shell's env.js is used)
+- `src/config.ts` — the MFE config (type "mfe": no menu, no branches)
+- `src/main.tsx` — single-spa lifecycles; `src/dev.tsx` — runs it alone
+- `src/modules/forms/` — the sample page (rename / replace with your module)

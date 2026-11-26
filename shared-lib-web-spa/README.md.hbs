@@ -1,0 +1,14 @@
+# {{{app}}}
+
+App (type **spa**) built with [shared-lib-web](https://www.npmjs.com/package/shared-lib-web).
+App key (base name): **{{{base}}}** — storage keys `{{{base}}}-TOKEN`, `{{{base}}}-LANG` ...
+
+```bash
+npm install
+npm run dev      # http://localhost:{{{port}}}
+npm run build    # -> dist/
+```
+
+- `public/env.js` — runtime settings: `REACT_APP_{{{base}}}_API_BASE_URL` (no rebuild needed)
+- `src/config.ts` — the app config (app key, languages, themes, layout, http, menu)
+- `src/modules/<module>/` — pages: `<module>.page.tsx`, `components/`, `hooks/`

@@ -1,0 +1,14 @@
+// vite.config.ts — the MFE shell {{{app}}} (a normal app, not a library build).
+//   npm run dev   -> http://localhost:{{{port}}}   (start the MFEs first; their urls are in public/env.mfe.js)
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+const reactPlugin = react();
+const tailwindPlugin = tailwindcss();
+
+export default defineConfig({
+  // dff-util expects Node's "global" object.
+  define: { global: "globalThis" },
+  plugins: [reactPlugin, tailwindPlugin],
+});

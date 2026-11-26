@@ -1,0 +1,10 @@
+type
+cd-config
+cd-ms
+gitignore
+encore-ops
+ops
+shared-lib-pg
+shared-lib-web-spa
+shared-lib-web-shell
+shared-lib-web-mfe

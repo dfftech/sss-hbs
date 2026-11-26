@@ -1,0 +1,2 @@
+type,path,name,prefix,overwrite,hbs
+gitignore,.,.gitignore,,true,false

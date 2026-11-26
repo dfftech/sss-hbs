@@ -1,0 +1,128 @@
+// config.ts
+// The configuration of the service. env() reads BASE_NAME-prefixed values; Application gives this config to
+// the library and modules.
+// In Docker / Kubernetes the values come from the container environment; in development Bun also loads .env.
+// Modules are registered in this order. Add a module = one line in MODULES. Turn one off without code changes:
+// isEnabled: false here, or {{{base}}}_MODULES_DISABLED=health in the environment.
+
+import {
+  buildDefaultConfig,
+  DEFAULT_MASK_KEYS,
+  env,
+  parseBoolean,
+  parseKafkaSasl,
+  parseList,
+  parseLogLevel,
+  parseNumber,
+  parseText,
+  setAppConfig,
+  type AppConfig,
+  type ModuleDefinition,
+} from 'shared-lib-pg';
+import { toKebabCase } from "dff-util";
+import appPackage from "../package.json" with { type: "json" };
+import { HealthModule } from "./modules/health/health.module.ts";
+
+export const MODULES: ModuleDefinition[] = [
+  { name: "health", module: HealthModule },
+];
+
+const BASE_NAME = parseText(process.env.BASE_NAME, '{{{base}}}');
+const bootstrapConfig = buildDefaultConfig();
+bootstrapConfig.baseName = BASE_NAME;
+setAppConfig(bootstrapConfig);
+
+const environment = {
+  apiBaseUrl: env('API_BASE_URL'),
+  baseName: env('BASE_NAME') || '{{{base}}}',
+  serviceName: env('SERVICE_NAME') || '{{{app}}}',
+  dbUrl:
+    env('DB_URL') ||
+    'postgresql://postgres:postgres@localhost:5432/app?options=-c%20search_path%3Dcore',
+  dbPoolSize: env('DB_POOL_SIZE') || '5',
+  dbIdleTimeoutMs: env('DB_IDLE_TIMEOUT_MS'),
+  dbConnectTimeoutMs: env('DB_CONNECT_TIMEOUT_MS'),
+  dbTenantEvents: env('DB_TENANT_EVENTS'),
+  jwtSecret: env('API_JWT_SECRET'),
+  jwtKey: env('API_JWT_KEY'),
+  jwtExpiresIn: env('API_JWT_EXPIRES_IN'),
+  jwtMaxExpiresIn: env('API_JWT_MAX_EXPIRES_IN'),
+  logLevel: env('LOG_LEVEL'),
+  logResponse: env('LOG_RESPONSE'),
+  logMaskKeys: env('LOG_MASK_KEYS'),
+  kafkaBrokers: env('KAFKA_BROKERS'),
+  kafkaClientId: env('KAFKA_CLIENT_ID'),
+  kafkaSsl: env('KAFKA_SSL'),
+  kafkaUsername: env('KAFKA_USERNAME'),
+  kafkaPassword: env('KAFKA_PASSWORD'),
+  kafkaSaslMechanism: env('KAFKA_SASL_MECHANISM'),
+  kafkaLogSend: env('KAFKA_LOG_SEND'),
+  kafkaLogTopic: env('KAFKA_LOG_TOPIC'),
+  kafkaLogFlushMs: env('KAFKA_LOG_FLUSH_MS'),
+  kafkaLogBatchSize: env('KAFKA_LOG_BATCH_SIZE'),
+  kafkaLogQueueMax: env('KAFKA_LOG_QUEUE_MAX'),
+  modulesDisabled: env('MODULES_DISABLED'),
+};
+
+const SERVICE_NAME = parseText(environment.serviceName, '{{{app}}}');
+
+export const appConfig: AppConfig = {
+  baseName: BASE_NAME,
+  serviceName: SERVICE_NAME,
+  version: appPackage.version,
+  server: {
+    port: parseNumber(process.env.PORT, {{{port}}}),
+    hostname: '0.0.0.0',
+    isSignalHandled: true,
+  },
+  db: {
+    url: parseText(environment.dbUrl, ''),
+    poolSize: parseNumber(environment.dbPoolSize, 10),
+    idleTimeoutMs: parseNumber(environment.dbIdleTimeoutMs, 20_000),
+    connectTimeoutMs: parseNumber(environment.dbConnectTimeoutMs, 60_000),
+    isTenantEventsEnabled: parseBoolean(environment.dbTenantEvents, true),
+  },
+  jwt: {
+    secret: parseText(environment.jwtSecret, ''),
+    key: parseText(environment.jwtKey, 'API_JWT_KEY'),
+    expiresIn: parseNumber(environment.jwtExpiresIn, 900),
+    maxExpiresIn: parseNumber(environment.jwtMaxExpiresIn, 36_000),
+  },
+  log: {
+    level: parseLogLevel(environment.logLevel, 'info'),
+    isResponseLogged: parseBoolean(environment.logResponse, false),
+    maskKeys: parseList(environment.logMaskKeys, DEFAULT_MASK_KEYS),
+  },
+  kafka: {
+    brokers: parseList(environment.kafkaBrokers, ['localhost:9092']),
+    clientId: parseText(environment.kafkaClientId, SERVICE_NAME),
+    isSsl: parseBoolean(environment.kafkaSsl, false),
+    sasl: parseKafkaSasl(environment.kafkaUsername, environment.kafkaPassword, environment.kafkaSaslMechanism),
+    log: {
+      isEnabled: parseBoolean(environment.kafkaLogSend, false),
+      topic: parseText(environment.kafkaLogTopic, 'app-logs'),
+      flushMs: parseNumber(environment.kafkaLogFlushMs, 500),
+      batchSize: parseNumber(environment.kafkaLogBatchSize, 200),
+      queueMax: parseNumber(environment.kafkaLogQueueMax, 10_000),
+    },
+  },
+  http: {
+    apiBaseUrl: parseText(environment.apiBaseUrl, ''),
+  },
+  modules: MODULES,
+  disabledModules: parseList(environment.modulesDisabled, []),
+};
+
+/** Base URL + prefix of the other services: <API_BASE_URL>/<base-name>-<service>. */
+const MS_BASE_URL = parseText(environment.apiBaseUrl, '');
+const MS_PREFIX = toKebabCase(BASE_NAME);
+
+/** Service URLs: BASE_NAME-prefixed MS_<NAME>_URL (e.g. CORE_MS_SOR_URL), else MS_BASE_URL/<base-name>-<service>. */
+export const MS_URLS = {
+  api: env('MS_API_URL') || MS_BASE_URL + '/' + MS_PREFIX + '-api',
+  events: env('MS_EVENTS_URL') || MS_BASE_URL + '/' + MS_PREFIX + '-events',
+  main: env('MS_MAIN_URL') || MS_BASE_URL + '/' + MS_PREFIX + '-main',
+  sor: env('MS_SOR_URL') || MS_BASE_URL + '/' + MS_PREFIX + '-sor',
+  tms: env('MS_TMS_URL') || MS_BASE_URL + '/' + MS_PREFIX + '-tms',
+  util: env('MS_UTIL_URL') || MS_BASE_URL + '/' + MS_PREFIX + '-util',
+};

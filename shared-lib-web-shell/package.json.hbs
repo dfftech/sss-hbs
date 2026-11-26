@@ -1,0 +1,13 @@
+{
+  "name": "{{{app}}}",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "MFE shell built with shared-lib-web: AppLayout / AsideLayout (header, menu, user), single-spa routing from public/env.mfe.js.",
+  "scripts": {
+    "dev": "vite --port {{{port}}} --strictPort",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview --port {{{port}}} --strictPort",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

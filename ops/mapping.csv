@@ -1,0 +1,12 @@
+type,path,name,prefix,overwrite,hbs
+ops,ops/apisix,apisix-config|route.json,{{to_kebab_case module}}-{{to_kebab_case name}}-{{to_kebab_case type}}.,false,true
+ops,ops/apisix,apisix-curl|route.sh,{{to_kebab_case module}}-{{to_kebab_case name}}-{{to_kebab_case type}}.,false,true
+ops,ops/argocd,argocd-app|app.yaml,{{to_kebab_case module}}-{{to_kebab_case name}}.,false,true
+ops,ops/argocd,argocd-repo|repo.yaml,{{to_kebab_case tenant}}-{{to_kebab_case module}}.,false,true
+ops,.,docker-node-ms|Dockerfile,,false,true
+ops,ops/jenkins,jenkins-curl|create-job.sh,{{to_kebab_case module}}-{{to_kebab_case name}}-{{to_kebab_case type}}.,false,true
+ops,.,jenkins-pipeline|Jenkinsfile,,false,true
+ops,ops/kube,kube-config|config.yaml,{{to_kebab_case module}}.,false,true
+ops,ops/kube,kube-cred|cred.yaml,{{to_kebab_case tenant}}.,false,true
+ops,ops/kube,kube-deployment|deploy.yaml,{{to_kebab_case module}}-{{to_kebab_case name}}-{{to_kebab_case type}}.,false,true
+ops,ops/kube,kube-nginx-ing|ingress.yaml,{{to_kebab_case module}}-{{to_kebab_case name}}-{{to_kebab_case type}}.,false,true

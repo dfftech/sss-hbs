@@ -1,0 +1,13 @@
+{
+  "name": "{{{app}}}",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "App built with shared-lib-web: AppLayout, login, pages by ?page=..., themes, languages.",
+  "scripts": {
+    "dev": "vite --port {{{port}}}",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview --port {{{port}}}",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}
