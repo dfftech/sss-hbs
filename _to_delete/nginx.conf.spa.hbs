@@ -1,0 +1,24 @@
+server {
+  listen 8080;
+  server_name _;
+  root /usr/share/nginx/html;
+  index index.html;
+
+  gzip on;
+  gzip_types text/css application/javascript application/json image/svg+xml;
+
+  # Runtime settings and the entry page are never cached, so a new deploy / env change is picked up at once.
+  location = /env.js { add_header Cache-Control "no-store"; }
+  location = /index.html { add_header Cache-Control "no-store"; }
+
+  # Hashed build files can be cached for a long time.
+  location /assets/ {
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    try_files $uri =404;
+  }
+
+  # Single page app: unknown paths open the app.
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+}

@@ -1,0 +1,19 @@
+server {
+  listen 8080;
+  server_name _;
+  root /usr/share/nginx/html;
+
+  gzip on;
+  gzip_types text/css application/javascript application/json;
+
+  # The shell (another origin) loads the MFE module and its CSS from here, so CORS is open for GET.
+  add_header Access-Control-Allow-Origin "*" always;
+  add_header Access-Control-Allow-Methods "GET, OPTIONS" always;
+
+  # Same file names on every deploy: always revalidate.
+  add_header Cache-Control "no-cache";
+
+  location / {
+    try_files $uri =404;
+  }
+}

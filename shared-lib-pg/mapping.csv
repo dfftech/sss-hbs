@@ -17,3 +17,6 @@ shared-lib-pg,{{app}},package.json,,false,true
 shared-lib-pg,{{app}},tsconfig.json,,false,false
 shared-lib-pg,{{app}},.gitignore,,false,false
 shared-lib-pg,{{app}},README.md,,false,true
+shared-lib-pg,{{app}},.gitlab-ci.yml,,false,true
+shared-lib-pg,{{app}},.dockerignore,,false,false
+shared-lib-pg,{{app}},Dockerfile,,false,false

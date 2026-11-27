@@ -22,3 +22,6 @@ shared-lib-web-mfe,{{app}}/src/modules/forms/hooks,types.ts,,false,false
 shared-lib-web-mfe,{{app}}/src/modules/forms/hooks,validation.ts,,false,false
 shared-lib-web-mfe,{{app}},tsconfig.json,,false,false
 shared-lib-web-mfe,{{app}},vite.config.ts,,false,true
+shared-lib-web-mfe,{{app}},.gitlab-ci.yml,,false,true
+shared-lib-web-mfe,{{app}},.dockerignore,,false,false
+shared-lib-web-mfe,{{app}},Dockerfile,,false,false

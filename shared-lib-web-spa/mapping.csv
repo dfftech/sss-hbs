@@ -41,3 +41,6 @@ shared-lib-web-spa,{{app}}/src/modules/showcase/data-view,data-view.page.tsx,,fa
 shared-lib-web-spa,{{app}}/src,root.tsx,,false,false
 shared-lib-web-spa,{{app}},tsconfig.json,,false,false
 shared-lib-web-spa,{{app}},vite.config.ts,,false,true
+shared-lib-web-spa,{{app}},.gitlab-ci.yml,,false,true
+shared-lib-web-spa,{{app}},.dockerignore,,false,false
+shared-lib-web-spa,{{app}},Dockerfile,,false,false
