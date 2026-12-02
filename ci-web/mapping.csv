@@ -1,0 +1,4 @@
+type,path,name,prefix,overwrite,hbs
+ci-web,.,Dockerfile,,false,false
+ci-web,.,.gitlab-ci.yml,,false,true
+ci-web,.,.dockerignore,,false,false

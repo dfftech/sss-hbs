@@ -1,3 +1,5 @@
 type,path,name,prefix,overwrite,hbs
 cd-config,cd,config.yaml,,false,true
 cd-config,cd,cred.yaml,,false,true
+cd-config,cd,secrets.yaml,,false,true
+
