@@ -10,7 +10,7 @@ stages:
 variables:
   CD_PROJECT_ID: "{{{tenant}}}-{{{module}}}/{{{module}}}-cd"
   CD_BRANCH: "main"
-  CD_PATH: "devlop"
+  CD_PATH: "dev"
   CD_FILE_NAME: "{{{module}}}-{{{name}}}{{#if type}}-{{{type}}}{{/if}}.deploy.yaml"
   BUILDKIT_IMAGE: "moby/buildkit:v0.35.1"
   BUILDKIT_CACHE_REF: "${CI_REGISTRY_IMAGE}/buildkit-cache:main"
