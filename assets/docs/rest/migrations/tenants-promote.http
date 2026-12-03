@@ -1,0 +1,119 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-migrations
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+# Promote tenants version (all tenants)
+###
+GET http://localhost:4000/migration/tenants/0000/promote/all
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+###
+GET http://localhost:4000/migration/tenants/0001/promote/all
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+###
+GET http://localhost:4000/migration/tenants/0002/promote/all
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+###
+GET http://localhost:4000/migration/tenants/0003/promote/all
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+###
+GET http://localhost:4000/migration/tenants/0004/promote/all
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+###
+GET http://localhost:4000/migration/tenants/0005/promote/all
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+###
+GET http://localhost:4000/migration/tenants/0006/promote/all
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+###
+GET http://localhost:4000/migration/tenants/0007/promote/all
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+###
+GET http://localhost:4000/migration/tenants/0008/promote/all
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+###
+GET http://localhost:4000/migration/tenants/0009/promote/all
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+# Promote tenants z-order (all tenants)
+###
+GET http://localhost:4000/migration/tenants/z-order/promote/all
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+# Promote a single tenant (e.g. local) via the tenants track
+###
+GET http://localhost:4000/migration/tenants/0003/promote/local
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+# Promote tenants z-order for a single tenant
+###
+GET http://localhost:4000/migration/tenants/z-order/promote/local
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+# Tenant-specific shortcut (not core) — execute only that tenant, not all tenants
+###
+GET http://localhost:4000/migration/local/0000/promote
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+###
+GET http://localhost:4000/migration/local/z-order/promote
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+###
+GET http://localhost:4000/migration/abcd/0000/promote
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+###
+GET http://localhost:4000/migration/abcd/z-order/promote
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}

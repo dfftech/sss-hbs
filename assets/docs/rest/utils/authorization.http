@@ -1,0 +1,21 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-utils
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+### 1. Authorization (id is the persona, roles is a comma separated list)
+GET {{hosturl}}/authorization/admin?roles=ADMIN_ADMIN
+Origin: {{Origin}}
+Authorization: Bearer {{Token}}
+Referer: http://localhost:3000
+x-tenant-id: {{xTenantId}}

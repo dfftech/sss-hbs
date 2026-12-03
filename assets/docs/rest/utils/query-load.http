@@ -1,0 +1,68 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-utils
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+### 1. Query Load LANG (public)
+GET {{hosturl}}/query-load/CONSTANT_TYPES
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+
+### 2. Query Load ROLE (private)
+GET {{hosturl}}/query-load/ROLE
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+
+### 3. Query Load PROFILE
+GET {{hosturl}}/query-load/PROFILE?persona=admin&active=true
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+
+### 4. Query Load with params JSON
+GET {{hosturl}}/query-load/PROFILE?params={%22persona%22:%22admin%22}
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+
+### 5. Query Load CONSTANT_PUBLIC
+GET {{hosturl}}/query-load/CONSTANT_PUBLIC?type=persona&active=false
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+
+### 6. Query Load CONSTANT_PRIVATE
+GET {{hosturl}}/query-load/CONSTANT_PRIVATE?type=persona&active=true
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+
+### 7. Query Load SETTING_PUBLIC
+GET {{hosturl}}/query-load/SETTING_PUBLIC?type=branding&active=true
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+
+### 8. Query Load SETTING_PRIVATE
+GET {{hosturl}}/query-load/SETTING_PRIVATE?type=integration&active=true
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+
+###
+GET {{hosturl}}/query-load/STORE_BY_PROFILE?profile_id=BRANCH_ADMIN
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}

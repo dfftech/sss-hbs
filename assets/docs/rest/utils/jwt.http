@@ -1,0 +1,45 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-utils
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+### 1. Generate Token
+POST {{hosturl}}/jwt-generate
+Authorization: Bearer {{Token}}
+x-tenant-id: {{xTenantId}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "id": "USER_ID",
+  "roles": ["DEFAULT_ROLE"],
+  "email": "user@example.com",
+  "name": "User Name"
+}
+
+### 2. Verify Token
+POST {{hosturl}}/jwt-verify
+Authorization: Bearer {{Token}}
+x-tenant-id: {{xTenantId}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "token": "{{Token}}"
+}
+
+### 3. Regenerate Token
+GET {{hosturl}}/jwt-regenerate
+Authorization: Bearer {{Token}}
+x-tenant-id: {{xTenantId}}
+Origin: {{Origin}}

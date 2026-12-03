@@ -1,0 +1,7 @@
+DELETE FROM menu_roles
+WHERE id IN (
+  'ORG_ADMIN',
+  'ORG_STAFF',
+  'ORG_BRANCH_ADMIN',
+  'ORG_BRANCH_STAFF'
+);

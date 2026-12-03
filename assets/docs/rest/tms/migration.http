@@ -1,0 +1,40 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-tms
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+### 1. Resync Migration Repo
+GET {{hosturl}}/migration/resync
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+### 2. Get Migration Catalog
+GET {{hosturl}}/migration/catalog
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+
+### 3. Execute Core Promote - Specific Version
+POST {{hosturl}}/migration/execute
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+Content-Type: application/json
+
+{
+  "track": "core",
+  "version": "0001",
+  "action": "promote"
+}

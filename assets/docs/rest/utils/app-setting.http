@@ -1,0 +1,64 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-utils
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+### 1. App Setting Save Branding
+POST {{hosturl}}/app-setting-save
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "type": "branding",
+  "code": "company",
+  "name": "Company Branding",
+  "isPublic": true,
+  "active": true,
+  "data": {
+    "app_name": "YourAppName",
+    "company_name": "YourBrandName",
+    "logo_url": "https://www.w3.org/Icons/w3c_home.png",
+    "favicon_url": "https://www.w3.org/favicon.ico",
+    "footer_logo_url": "https://www.w3.org/Icons/w3c_home.png",
+    "primary_color": "#2563EB",
+    "secondary_color": "#64748B"
+  }
+}
+
+### 2. App Setting Entity Branding
+GET {{hosturl}}/app-setting-entity/branding_company
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+
+### 3. App Setting Search
+POST {{hosturl}}/app-settings-search
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "searchTerm": "branding",
+  "limit": 10,
+  "skip": 0,
+  "filters": "{\"type\":\"branding\"}"
+}
+
+### 4. App Setting By Type
+GET {{hosturl}}/app-setting-type/integration
+Origin: {{Origin}}
+Authorization: Bearer {{Token}}
+x-tenant-id: {{xTenantId}}

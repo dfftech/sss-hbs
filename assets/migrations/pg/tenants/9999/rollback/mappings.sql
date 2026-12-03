@@ -1,0 +1,28 @@
+DELETE FROM mappings
+WHERE id IN (
+  'product.id',
+  'product.item_number',
+  'product.name_lang.en-US',
+  'product.name_lang.fr-CA',
+  'product.description_lang.en-US',
+  'product.description_lang.fr-CA',
+  'product.summary_lang.en-US',
+  'product.summary_lang.fr-CA',
+  'product.category_code',
+  'product.category_name',
+  'product.type',
+  'product.image_url',
+  'product.purchase_link',
+  'product.variant.material.en-US',
+  'product.variant.colour_family.en-US',
+  'product.variant.colour_name.en-US',
+  'product.variant.nominal_size',
+  'product.variant.actual_dimensions',
+  'product.variant.moisture',
+  'product.variant.height',
+  'product.variant.length',
+  'product.variant.width',
+  'product.variant.board_feet',
+  'product.variant.treated',
+  'product.is_shared'
+);

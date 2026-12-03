@@ -1,0 +1,42 @@
+INSERT INTO menu_groups (id, active, icon, name, name_lang, priority, persona, updated_at, updated_by, created_at, created_by)
+VALUES
+(
+  'ADMIN_ROOT',
+  TRUE,
+  'Root',
+  'Root',
+  '{"en-US":"Root"}'::jsonb,
+  1,
+  'admin',
+  now(),
+  'System',
+  now(),
+  'System'
+),
+(
+  'ADMIN_ADMINISTRATOR',
+  TRUE,
+  'UserRoundStar',
+  'Administrator',
+  '{"en-US":"Administrator"}'::jsonb,
+  1,
+  'admin',
+  now(),
+  'System',
+  now(),
+  'System'
+),
+(
+  'ADMIN_SETTINGS',
+  TRUE,
+  'Settings',
+  'Settings',
+  '{"en-US":"Settings"}'::jsonb,
+  99,
+  'admin',
+  now(),
+  'System',
+  now(),
+  'System'
+)
+ON CONFLICT (id) DO NOTHING;

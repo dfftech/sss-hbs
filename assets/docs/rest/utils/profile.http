@@ -1,0 +1,97 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-utils
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+### 1. Profile Save
+POST {{hosturl}}/profile-save
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "id": "ADMIN_ADMIN",
+  "name": "Admin User",
+  "nameLang": { "en-US": "admin" },
+  "email": "admin@admin.com",
+  "mobile": "0000000001",
+  "telCode": "91",
+  "persona": "admin",
+  "roles": ["ADMIN_ADMIN"],
+  "active": true,
+  "provider": "password",
+  "password": "YWRtaW4="
+}
+
+### 2. Profile Search
+POST {{hosturl}}/profile-search
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "searchTerm": "admin",
+  "limit": 10,
+  "skip": 0,
+  "filters": "{\"persona\":\"admin\"}"
+}
+
+### 3. Profile Entity
+GET {{hosturl}}/profile-entity/ADMIN_ADMIN
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+
+###
+GET {{hosturl}}/profile-entity/ADMIN_ADMIN
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+
+
+### 4. Profile Role Search (all profiles, not archived, whose roles contains roleId)
+POST {{hosturl}}/profile-role-search
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "roleId": "ADMIN_ADMIN"
+}
+
+### 5. Profile Role Add
+POST {{hosturl}}/profile-role-add
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "profileId": "SUPER_ADMIN",
+  "roleId": "ADMIN_ADMIN"
+}
+
+### 6. Profile Role Delete
+POST {{hosturl}}/profile-role-delete
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "profileId": "SUPER_ADMIN",
+  "roleId": "ADMIN_ADMIN"
+}

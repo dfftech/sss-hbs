@@ -1,0 +1,110 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-sor
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+### 1. Signin
+POST {{hosturl}}/auth-signin
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "userid": "admin@admin.com",
+  "password": "U3dhbjEyMzQ=",
+  "provider": "password"
+}
+
+### 2. Signup
+# password is optional for provisioned / profile-style signups
+POST {{hosturl}}/auth-signup
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "userid": "new@user.com",
+  "password": "YWRtaW4=",
+  "name": "New User",
+  "persona": "user",
+  "provider": "password",
+  "email": "new@user.com",
+  "mobile": "0000000001",
+  "telCode": "91",
+  "pic": "https://www.w3.org/Icons/w3c_home.png",
+  "lang": ["en-US"]
+}
+
+### 3. Send OTP
+POST {{hosturl}}/auth-send-otp
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "userid": "new@user.com"
+}
+
+### 4. Verify OTP
+POST {{hosturl}}/auth-verify-otp
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "otp": "123456",
+  "otpId": "OTP_ID",
+  "uid": "new@user.com",
+  "navigate": true
+}
+
+### 5. Verify Account
+POST {{hosturl}}/auth-verify-account
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "userid": "new@user.com",
+  "otpId": "OTP_ID"
+}
+
+### 6. Forgot Password
+POST {{hosturl}}/auth-forgot-password
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "userid": "admin@admin.com",
+  "lang": "en-US"
+}
+
+### 7. Reset Password
+POST {{hosturl}}/auth-reset-password
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "userid": "admin@admin.com",
+  "otpId": "OTP_ID",
+  "password": "YWRtaW4="
+}

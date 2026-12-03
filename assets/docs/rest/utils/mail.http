@@ -1,0 +1,80 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-utils
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+### 1. Mail Send OTP
+POST {{hosturl}}/mail-send
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "templateId": "otp-email",
+  "lang": "en-US",
+  "data": {
+    "otp": "500827",
+    "logoUrl": "https://www.w3.org/Icons/w3c_home.png"
+  },
+  "to": "noreply@dfftech.com"
+}
+
+### 2. Mail Send Reset Password Success
+POST {{hosturl}}/mail-send
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "templateId": "reset-password-success",
+  "lang": "en-US",
+  "data": {
+    "logoUrl": "https://www.w3.org/Icons/w3c_home.png",
+    "messageAbove": "Your password was reset successfully.",
+    "messageBelow": "If you did not change your password, contact support immediately."
+  },
+  "to": "admin@example.com",
+  "attachments": [
+    {
+      "path": "https://www.w3.org/Icons/w3c_home.png",
+      "cid": "logo.img"
+    }
+  ]
+}
+
+###
+POST {{hosturl}}/mail-send
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "templateId": "store-verification_en-US",
+  "lang": "en-US",
+  "to": "noreply@dfftech.com",
+  "data": {
+    "id": "ROCK",
+    "storeId": "ROCK",
+    "name": "rock",
+    "storeName": "rock",
+    "legalName": "rock",
+    "countryCode": "+1",
+    "contactPerson": "Rock Man",
+    "contactNumber": "1234534523",
+    "contactEmail": "rock@admin.com",
+    "actionUrl": "http://localhost:4000"
+  }
+}

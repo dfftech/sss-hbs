@@ -1,0 +1,73 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-migrations
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+# Rollback core version (core DB only)
+###
+GET http://localhost:4000/migration/core/0000/rollback
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+###
+GET http://localhost:4000/migration/core/0001/rollback
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+###
+GET http://localhost:4000/migration/core/0002/rollback
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+###
+GET http://localhost:4000/migration/core/0003/rollback
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+###
+GET http://localhost:4000/migration/core/0004/rollback
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+###
+GET http://localhost:4000/migration/core/0005/rollback
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+###
+GET http://localhost:4000/migration/core/0006/rollback
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+###
+GET http://localhost:4000/migration/core/0007/rollback
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+###
+GET http://localhost:4000/migration/core/0008/rollback
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+###
+GET http://localhost:4000/migration/core/0009/rollback
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+# Rollback core z-order
+###
+GET http://localhost:4000/migration/core/z-order/rollback
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}

@@ -1,0 +1,46 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-utils
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+### 1. Locale Save
+POST {{hosturl}}/locale-save
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "id": "en-CA",
+  "active": true
+}
+
+### 2. Locale Search
+POST {{hosturl}}/locale-search
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "searchTerm": "",
+  "active": true,
+  "limit": 20,
+  "skip": 0
+}
+
+### 3. Locale Entity
+GET {{hosturl}}/locale-entity/en-US
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}

@@ -1,0 +1,100 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-utils
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+### 1. Menu Access Save
+POST {{hosturl}}/menu-access-save
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "menuRoleId": "ADMIN",
+  "menuLinkId": "DASHBOARD",
+  "read": true,
+  "create": true,
+  "update": true,
+  "delete": false,
+  "persona": "admin"
+}
+
+### 2. Menu Access Entity
+GET {{hosturl}}/menu-access-entity/ADMIN_DASHBOARD
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+
+### 3. Menu Access Search
+POST {{hosturl}}/menu-access-search
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "menuRoleId":["ADMIN_ADMIN"],
+  "active":true
+}
+
+### 4. Menu Access Bulk Create
+POST {{hosturl}}/menu-access-bulk-create
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "menuRoleId": "ADMIN",
+  "menuLinks": [
+    {
+      "menuLinkId": "DASHBOARD",
+      "read": true,
+      "create": true,
+      "update": true,
+      "delete": false
+    },
+    {
+      "menuLinkId": "PROFILES",
+      "read": true,
+      "create": false,
+      "update": false,
+      "delete": false
+    }
+  ]
+}
+
+### 5. Menu Access Check
+POST {{hosturl}}/menu-access-check-access
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "menuRoleIds": ["ADMIN"],
+  "menuLinkId": "DASHBOARD",
+  "action": "read"
+}
+
+### 6. Menu Access Delete
+DELETE {{hosturl}}/menu-access-delete
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "id": "ADMIN_DASHBOARD"
+}

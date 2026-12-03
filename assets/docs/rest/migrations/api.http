@@ -1,0 +1,30 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-migrations
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+# Delete the local .migration clone and re-clone REPO_URL fresh
+
+###
+GET http://localhost:4000/migration/resync
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+# Migration catalog (pulls the repo, then lists tracks/versions/actions)
+
+###
+GET http://localhost:4000/migration/catalog
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}

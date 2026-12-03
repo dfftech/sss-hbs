@@ -1,0 +1,40 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-utils
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+### 1. Sss Url Public
+GET {{hosturl}}/sss-url?fileName=JetBrainMonoFont.png&type=Test-Application
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-branch-id: {{xBranchId}}
+
+### 2. Sss Url Private
+GET {{hosturl}}/sss-url?fileName=jwt.png&private=true&type=Profile%20Photos
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-branch-id: {{xBranchId}}
+
+### 3. Sss Put Upload
+# PUT the file bytes to the signed upload URL from GET /sss-url (data.upload).
+# Do not send Authorization or Content-Type — the signature only includes host.
+# This URL expires in 300s; paste a fresh data.upload if you get 403.
+PUT {{uploadUrl}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+# Replace with the file to upload
+< ./file.png

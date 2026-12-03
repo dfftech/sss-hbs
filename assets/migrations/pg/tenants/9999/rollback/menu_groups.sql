@@ -1,0 +1,6 @@
+DELETE FROM menu_groups
+WHERE id IN (
+  'ADMIN_ROOT',
+  'ADMIN_ADMINISTRATOR',
+  'ADMIN_SETTINGS'
+);

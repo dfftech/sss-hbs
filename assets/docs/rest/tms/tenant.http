@@ -1,0 +1,127 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-tms
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+### 1. Create / Save Tenant
+POST {{hosturl}}/tenant-save
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+Content-Type: application/json
+
+{
+  "id": "tenant_test_01",
+  "name": "Test Tenant",
+  "db": "postgres://postgres:postgres@localhost:5432/organization",
+  "active": true,
+}
+
+### 2. Search Tenants
+POST {{hosturl}}/tenant-search
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+Content-Type: application/json
+
+{
+  "searchTerm": "Test",
+  "active": true,
+  "limit": 10,
+  "skip": 0,
+  "orderBy": "updatedAt",
+  "order": "DESC"
+}
+
+### 3. Get Tenant by ID
+GET {{hosturl}}/tenant-entity/organization
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+### 4. Update Tenant Active Status
+POST {{hosturl}}/tenant-status
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+Content-Type: application/json
+
+{
+  "id": "tenant_test_01",
+  "active": true
+}
+
+### 5. Save Tenant Branch Profile
+POST {{hosturl}}/tenant-branch-profile-save
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+Content-Type: application/json
+
+{
+  "id": "organization",
+  "branch": "DEFAULT_BRANCH",
+  "branchAddress": "BRANCH_ADDRESS_ID",
+  "profile": "BRANCH_ADMIN",
+  "profileAddress": "ADMIN_ADDRESS_ID",
+  "isDefault": true,
+  "active": true,
+}
+
+### 6. Get Tenant Branch Profile by ID
+GET {{hosturl}}/tenant-branch-profile-entity/organization
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+### 7. Get Tenant Branch (Proxies to api-ms branch-entity)
+POST {{hosturl}}/tenant-branch/organization
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+Content-Type: application/json
+
+{
+  "branchId": "DEFAULT_BRANCH"
+}
+
+### 8. Get Tenant Profile (Proxies to util-ms profile-entity)
+POST {{hosturl}}/tenant-profile/organization
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+Content-Type: application/json
+
+{
+  "profileId": "BRANCH_ADMIN"
+}
+
+### 9. Get Address by ID for Tenant (Proxies to util-ms address-entity)
+POST {{hosturl}}/tenant/address-entity/organization
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+Content-Type: application/json
+
+{
+  "addressId": "ADMIN_ADDRESS_ID"
+}
+
+### 10. Get Tenant Qdrant Collections (Proxies to ai-ms qdrant/collections)
+POST {{hosturl}}/tenant/qdrant/collections/organization
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+Content-Type: application/json
+
+{}

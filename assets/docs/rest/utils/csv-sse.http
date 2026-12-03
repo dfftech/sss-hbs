@@ -1,0 +1,29 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-utils
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+### Stream remote CSV rows as JSON SSE events
+# `url` is required and must be an externally reachable HTTP(S) CSV URL.
+# `batch-size` is optional and defaults to 100 (allowed range: 1-1000).
+# Events use dff-util keys: PROCESSING, ACTION_COMPLETED, and OPERATION_FAILED.
+# Every event payload has: event, processed, batches, data (valid records),
+# and error (invalid record details or a fatal error code).
+GET {{hosturl}}/csv-sse?url=https://dtf-boltnbolt-nprd.s3.ca-central-1.amazonaws.com/local/head-office/products/products_sample-71e23b10-95fd-42a9-ac31-52adaaf397fd.csv&batch-size=1&max-batches=1
+Authorization: Bearer {{Token}}
+Accept: text/event-stream
+x-tenant-id: {{xTenantId}}
+Origin: {{Origin}}
+
+# For a terminal client use curl -N so it does not buffer SSE events:
+# curl -N -H "x-tenant-id: local" "http://localhost:4000/csv-sse?url=https%3A%2F%2Fexample.com%2Fdata.csv&batch-size=100"

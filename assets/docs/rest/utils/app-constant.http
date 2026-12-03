@@ -1,0 +1,55 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-utils
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+### 1. App Constant Save
+POST {{hosturl}}/app-constant-save
+Origin: {{Origin}}
+Authorization: Bearer {{Token}}
+x-tenant-id: {{xTenantId}}
+Content-Type: application/json
+
+{
+  "type": "persona",
+  "code": "admin",
+  "name": "Admin",
+  "active": true,
+  "data": { "en-US": "Admin" }
+}
+
+### 2. App Constant Entity
+GET {{hosturl}}/app-constant-entity/persona_admin
+Origin: {{Origin}}
+Authorization: Bearer {{Token}}
+x-tenant-id: {{xTenantId}}
+
+### 3. App Constant Search
+POST {{hosturl}}/app-constant-search
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "searchTerm": "admin",
+  "limit": 10,
+  "skip": 0,
+  "filters": "{\"type\":\"persona\"}"
+}
+
+### 4. App Constant By Type
+GET {{hosturl}}/app-constant-type/persona
+Origin: {{Origin}}
+Authorization: Bearer {{Token}}
+x-tenant-id: {{xTenantId}}

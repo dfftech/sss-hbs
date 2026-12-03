@@ -1,0 +1,75 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-utils
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+### 1. Upload File Save
+# Flow: GET /sss-url (type mandatory), PUT bytes to data.upload, then POST here
+# using data.download as url and the provider/type returned by /sss-url.
+POST {{hosturl}}/upload-file-save
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-branch-id: {{xBranchId}}
+Content-Type: application/json
+
+{
+  "name": "JetBrainMonoFont.png",
+  "url": "https://bucket.s3.amazonaws.com/local/local-admin/test-application/JetBrainMonoFont-uuid.png",
+  "type": "Test-Application",
+  "provider": "local-admin"
+}
+
+### 2. Upload File Search
+POST {{hosturl}}/upload-file-search
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-branch-id: {{xBranchId}}
+Content-Type: application/json
+
+{
+"type":"product","orderBy":"created_at","order":"DESC","limit":1
+}
+
+### 3. Upload File Entity
+GET {{hosturl}}/upload-file-entity/{{uploadId}}
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-branch-id: {{xBranchId}}
+
+### 4. Upload File Status
+POST {{hosturl}}/upload-file-status
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-branch-id: {{xBranchId}}
+Content-Type: application/json
+
+{
+  "id": "{{uploadId}}",
+  "status": "inactive"
+}
+
+### 5. Upload File Delete
+POST {{hosturl}}/upload-file-delete
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-branch-id: {{xBranchId}}
+Content-Type: application/json
+
+{
+  "id": "{{uploadId}}"
+}

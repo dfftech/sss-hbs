@@ -1,0 +1,67 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-utils
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+### 1. Menu Link Save
+POST {{hosturl}}/menu-link-save
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "href": "/dashboard",
+  "icon": "layout-dashboard",
+  "menuGroupId": "ADMINISTRATOR",
+  "name": "Dashboard",
+  "nameLang": { "en-US": "Dashboard" },
+  "priority": 1,
+  "persona": "admin",
+  "active": true
+}
+
+### 2. Menu Link Entity
+GET {{hosturl}}/menu-link-entity/DASHBOARD
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+
+### 3. Menu Link Search
+POST {{hosturl}}/menu-link-search
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "searchTerm": "dashboard",
+  "menuGroupId": "ADMINISTRATOR",
+  "persona": "admin",
+  "active": true,
+  "page": 1,
+  "limit": 10,
+  "orderBy": "priority",
+  "order": "ASC"
+}
+
+### 4. Menu Link Delete
+DELETE {{hosturl}}/menu-link-delete
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "id": "DASHBOARD"
+}

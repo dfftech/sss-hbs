@@ -1,0 +1,62 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-utils
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+### 1. Menu Role Save
+POST {{hosturl}}/menu-role-save
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "name": "Admin",
+  "nameLang": { "en-US": "Admin" },
+  "persona": "admin",
+  "active": true
+}
+
+### 2. Menu Role Entity
+GET {{hosturl}}/menu-role-entity/ADMIN
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+
+### 3. Menu Role Search
+POST {{hosturl}}/menu-role-search
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "searchTerm": "admin",
+  "persona": "admin",
+  "active": true,
+  "page": 1,
+  "limit": 10,
+  "orderBy": "updated_at",
+  "order": "DESC"
+}
+
+### 4. Menu Role Delete
+DELETE {{hosturl}}/menu-role-delete
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "id": "ADMIN"
+}

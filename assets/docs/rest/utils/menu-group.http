@@ -1,0 +1,64 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-utils
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type:application/json
+Origin: {{$dotenv ORIGIN}}
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+### 1. Menu Group Save
+POST {{hosturl}}/menu-group-save
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "icon": "layout-dashboard",
+  "name": "Administrator",
+  "nameLang": { "en-US": "Administrator" },
+  "priority": 1,
+  "persona": "admin",
+  "active": true
+}
+
+### 2. Menu Group Entity
+GET {{hosturl}}/menu-group-entity/ADMINISTRATOR
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+
+### 3. Menu Group Search
+POST {{hosturl}}/menu-group-search
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "searchTerm": "admin",
+  "persona": "admin",
+  "active": true,
+  "page": 1,
+  "limit": 10,
+  "orderBy": "priority",
+  "order": "ASC"
+}
+
+### 4. Menu Group Delete
+DELETE {{hosturl}}/menu-group-delete
+x-tenant-id: {{xTenantId}}
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+Content-Type: application/json
+
+{
+  "id": "ADMINISTRATOR"
+}
