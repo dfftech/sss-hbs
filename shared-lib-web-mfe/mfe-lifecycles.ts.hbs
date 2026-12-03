@@ -1,9 +1,3 @@
-// mfe-lifecycles.ts
-// Turns an MFE's root component into single-spa lifecycles (bootstrap / mount / unmount) with single-spa-react.
-// The shell passes the element id of each MFE (env.mfe.js "render") as customProps.domElementId;
-// alone (npm run dev) an MFE uses #mfe-container of its own index.html.
-// Each MFE is its own build (its own React and shared-lib-web copy), so it also loads its own CSS file
-// (settings.css next to settings.js) before the first mount.
 
 import type { FunctionComponent } from "react";
 import { createElement } from "react";

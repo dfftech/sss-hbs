@@ -1,13 +1,3 @@
-// mfe.ts — EVERYTHING about microfrontends in the shell, in one file.
-//
-// 1. env.mfe.js (public/) sets window.envMfe = [{ id, path, url, render }, ...]
-// 2. registerMfes() tells single-spa about each entry:
-//      it is active when the user is signed in and the address is its path, /forms (no path = a widget, always on);
-//      the auth MFE (isAuth: true) is active while nobody is signed in — the shell has no login of its own
-//      its code is imported from its url the first time
-//      it mounts into the element with id = render
-// 3. shell.tsx puts the MFE place into its layout with <div ref={attachMfeBody} /> and calls syncMfes() after it
-//    is on screen (and again after sign in / sign out).
 
 import { signal } from "@preact/signals-react";
 import { isAuthenticatedSignal, readPageFromLocation } from "shared-lib-web";

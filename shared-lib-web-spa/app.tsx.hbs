@@ -1,7 +1,3 @@
-// app.tsx
-// Basic example: ONE language (en-US) and NO branches. The whole app is one component (no router):
-//   - signed out: the login page
-//   - signed in:  AppLayout, and inside it the component for the current page (?page=profiles -> "/profiles")
 
 import { useSignals } from "@preact/signals-react/runtime";
 import { ComingSoon, isDesktopSidebarSignal, layoutChoiceSignal, PageNotFound, RequireAccess, SkeletonAuthForm, SkeletonPage, useCurrentPage } from "shared-lib-web";
@@ -55,7 +51,6 @@ export function App() {
     );
   }
   const pageElement = readPageElement(page);
-  // On desktop in "sidebar" mode the user sits at the bottom of the side menu, so the header copy is hidden there.
   const headerUserClassName = isDesktopSidebarSignal.value ? "lg:hidden" : undefined;
   const appHeaderEnd = <div className={headerUserClassName}>{headerEnd}</div>;
   if (layoutChoiceSignal.value === "aside") {

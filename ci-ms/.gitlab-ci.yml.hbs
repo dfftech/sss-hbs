@@ -20,15 +20,11 @@ variables:
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 
-# BuildKit on the dtf-botnbolt Kubernetes runner (dtf-ops/argocd-nprd/glr/botnbolt.glr.yaml).
-# That runner runs build pods privileged and as root, which BuildKit needs here.
-# buildctl-daemonless.sh starts a throwaway buildkitd inside the job container.
 build:
   extends: .dev_branch
   stage: build
   image:
     name: ${BUILDKIT_IMAGE}
-    # The image entrypoint starts a long-running buildkitd; clear it so the script runs.
     entrypoint: [""]
 
   script:

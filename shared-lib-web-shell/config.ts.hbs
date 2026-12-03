@@ -1,6 +1,3 @@
-// config.ts — the shell config: the same appNameKey, languages and themes as the MFEs + the app shell parts.
-// Everything loaded is a signal (session.ts fills them): localeSignal, themesSignal, supportLangSignal and companySignal on start,
-// navSignal after sign in (also after a refresh).
 import { toKebabCase } from "dff-util";
 import { signal } from "@preact/signals-react";
 import {
@@ -49,20 +46,11 @@ export const companySignal = signal<CompanySource | null>(null);
 
 export const shellConfig: UiConfig = {
   appNameKey: APP_NAME_KEY,
-  // The texts as a signal: { "en-US": {...}, ... }; the library asks for languages, the app loads them.
   loadLocale: localeSignal,
-  // The languages as a signal (sor /load/LANG?active=true, loaded on start by session.ts).
   loadSupportLanguages: supportLangSignal,
-  // The brand comes from the company details (sor /company-details), not from this config:
-  // appName (label + tab title), logoUrl / logoDarkUrl, faviconUrl; companyName is the logo alt text.
   loadCompanyDetails: companySignal,
-  // Themes as a signal: the custom org themes (sor /content-load?query=theme, listed first) + all 35 DaisyUI themes.
   loadThemes: themesSignal,
-  // Home with a token (logo link, the page of a bare "/"); without a token the auth MFE (/auth?page=login), see session.ts.
   homePath: '/dashboard',
-  // The shell owns the header (settings dialog for language / theme, user menu) and the side menu.
-  // <SharedWebUiProvider type="shell">: pages are real paths — /settings, /forms, /profile (not ?page=settings).
-  // showLayoutChoice: the settings dialog also offers App layout / Aside layout (shell.tsx renders AppLayout or AsideLayout).
   layout: {
     defaultLayout: 'aside',
     menuMode: 'sidebar',
@@ -76,7 +64,6 @@ export const shellConfig: UiConfig = {
     logoutUrl: '/',
     regenerateUrl: `${MsUrl.utils}/jwt-regenerate`, // JwtValid false -> new token; error -> log out
   },
-  // The menu of the signed-in user as a signal (util /authorization/<persona>?roles=<roles>).
   loadMenuNavigation: navSignal,
 };
 

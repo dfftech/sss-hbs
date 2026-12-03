@@ -25,7 +25,6 @@ build:
   stage: build
   image:
     name: ${BUILDKIT_IMAGE}
-    # The image entrypoint starts a long-running buildkitd; clear it so the script runs.
     entrypoint: [""]
 
   script:

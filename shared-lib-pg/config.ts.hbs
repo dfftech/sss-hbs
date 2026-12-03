@@ -1,9 +1,3 @@
-// config.ts
-// The configuration of the service. env() reads BASE_NAME-prefixed values; Application gives this config to
-// the library and modules.
-// In Docker / Kubernetes the values come from the container environment; in development Bun also loads .env.
-// Modules are registered in this order. Add a module = one line in MODULES. Turn one off without code changes:
-// isEnabled: false here, or {{{base}}}_MODULES_DISABLED=health in the environment.
 
 import {
   buildDefaultConfig,

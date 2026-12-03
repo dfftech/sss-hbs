@@ -1,8 +1,3 @@
-// log-tail.ts
-// Prints the Kafka logs of the service as they arrive, one line per entry: [tenant] level message.
-//   bun run logs                 -> the config kafka.log.topic ("app-logs", or every "app-logs-{tenant}" topic)
-//   bun run logs app-logs-acme   -> one topic
-// Uses a new consumer group each run and starts at the newest message. Kafka settings come from config.ts.
 
 import { KafkaClient, type KafkaInboundMessage } from "shared-lib-pg";
 import { appConfig } from "./config.ts";

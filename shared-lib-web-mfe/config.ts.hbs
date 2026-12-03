@@ -1,10 +1,3 @@
-// config.ts — the config of this MFE (each MFE has its own copy; keep the common parts the same in every project).
-// Same appNameKey ("ORG") in the shell and every MFE, so they all read the same localStorage keys:
-//   ORG-THEME  the theme the user picked     ORG-LANG  the language     ORG-LAYOUT_CHOICE  the shell layout
-// <SharedWebUiProvider type="mfe" config={config}> applies the saved theme and language on mount.
-// No menu, no branches, no logos, no appName (type "mfe": the shell owns them); the MFE has page layouts only.
-// Everything loaded is a signal, like in the shell: loadLocale: localeSignal, loadThemes: themesSignal,
-// loadSupportLanguages: supportLangSignal — filled by startConfigData() (mfe-page.tsx).
 
 import { toKebabCase } from "dff-util";
 import { signal } from "@preact/signals-react";
@@ -110,21 +103,13 @@ export function startConfigData(): () => void {
 
 export const config: UiConfig = {
   appNameKey: APP_NAME_KEY,
-  // No defaultLanguage: the first visit uses the browser / system language (when listed), else en-US.
-  // The texts as a signal: { "en-US": {...}, ... }; the library asks for languages, the app loads them.
   loadLocale: localeSignal,
-  // The languages as a signal: every new value is shown at once (null = no list yet).
   loadSupportLanguages: supportLangSignal,
-  // Themes as a signal: the custom org themes (sor /content-load?query=theme, listed first) + all 35 DaisyUI themes.
   loadThemes: themesSignal,
-  // The MFEs have no app header: no settings button, no menu.
-  // pageMode "path" like the shell: openPage("/profiles") / PageLink here change the path (/profiles), so single-spa
-  // in the shell mounts that MFE (without it an MFE would write ?page=profiles).
   layout: { showMenu: false, showScrollToTop: true, toastPosition: "top-end", pageMode: "path" },
   http: {
     baseUrl: API_BASE_URL,
     regenerateUrl: `${MsUrl.utils}/jwt-regenerate`,   // JwtValid false -> new token; error -> log out
-    // OtpModal: send { userid } / verify { otp, oid, uid }; "Resend code" after resendSeconds.
     otp: { sendUrl: `${MsUrl.sor}/otp-send`, verifyUrl: `${MsUrl.sor}/otp-verify`, resendSeconds: 180 },
   },
 };

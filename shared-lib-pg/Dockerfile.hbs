@@ -1,23 +1,18 @@
-# deps: production dependencies only
 FROM oven/bun:1.4.5-slim AS deps
 ENV CI=1
 WORKDIR /app
 COPY package.json ./
-# typescript / @types arrive as optional peers of elysia even with --production; Bun runs .ts without them.
 RUN bun install --production --ignore-scripts \
     && rm -rf node_modules/typescript node_modules/@types node_modules/.bin/tsc node_modules/.bin/tsserver \
     && rm -rf /root/.bun/install/cache
 
-# runtime: distroless (no shell, no package manager)
 FROM oven/bun:1.4.5-distroless
 ENV NODE_ENV=production
 ENV PORT=8080
 WORKDIR /app
-# Owned by root and read-only for the app user, so the process cannot modify its own code.
 COPY --from=deps /app/node_modules ./node_modules
 COPY package.json tsconfig.json ./
 COPY src ./src
-# distroless "nonroot" user; numeric so Kubernetes runAsNonRoot can verify it.
 USER 65532:65532
 EXPOSE 8080
 ENTRYPOINT ["/usr/local/bin/bun"]

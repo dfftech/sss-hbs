@@ -1,10 +1,3 @@
-// session.ts — sign in / out and the data of the config signals (config.ts):
-//   localeSignal the texts of the languages the library asks for (sor /content-load?query=locales.<code>: shell + MFE groups)
-//   themesSignal the custom org themes (sor /content-load?query=theme), loaded once on start
-//   supportLangSignal  the languages, loaded once on start
-//   companySignal the company details (app name, company name, favicon, logo), loaded once on start
-//   navSignal   the menu, loaded when a user is signed in (also after a refresh), null again on sign out
-// startAppInit() is started once in shell.tsx (after the provider saved the config, which AppHttp reads).
 
 import { effect } from "@preact/signals-react";
 import {
