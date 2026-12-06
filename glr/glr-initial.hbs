@@ -4,8 +4,8 @@ mkdir -p /tmp/{{to_kebab_case tenant}}-{{to_kebab_case module}}-runner-config
 mkdir -p /tmp/{{to_kebab_case tenant}}-{{to_kebab_case module}}-runner-cache
 
 git pull -f
-docker compose -f src/{{to_kebab_case tenant}}-{{to_kebab_case module}}-glr.yaml down
-docker compose -f src/{{to_kebab_case tenant}}-{{to_kebab_case module}}-glr.yaml up -d
+docker compose -f {{to_kebab_case tenant}}-{{to_kebab_case module}}-glr.yaml down
+docker compose -f {{to_kebab_case tenant}}-{{to_kebab_case module}}-glr.yaml up -d
 
 sleep 10
 
@@ -21,6 +21,6 @@ sed -i 's/disable_cache = false/disable_cache = true/' $CONFIG
 
 sleep 5
 
-docker compose -f src/{{to_kebab_case tenant}}-{{to_kebab_case module}}-glr.yaml down
-docker compose -f src/{{to_kebab_case tenant}}-{{to_kebab_case module}}-glr.yaml up -d
+docker compose -f {{to_kebab_case tenant}}-{{to_kebab_case module}}-glr.yaml down
+docker compose -f {{to_kebab_case tenant}}-{{to_kebab_case module}}-glr.yaml up -d
 

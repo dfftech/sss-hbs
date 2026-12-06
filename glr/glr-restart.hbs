@@ -1,5 +1,5 @@
 #!/bin/sh
 
 git pull -f
-docker compose -f src/{{to_kebab_case tenant}}-{{to_kebab_case module}}-glr.yaml down
-docker compose -f src/{{to_kebab_case tenant}}-{{to_kebab_case module}}-glr.yaml up -d
+docker compose -f {{to_kebab_case tenant}}-{{to_kebab_case module}}-glr.yaml down
+docker compose -f {{to_kebab_case tenant}}-{{to_kebab_case module}}-glr.yaml up -d
