@@ -1,4 +1,4 @@
 type,path,name,prefix,overwrite,hbs
-glr,{{to_kebab_case module}},glr.yaml,{{to_kebab_case tenant}}-{{to_kebab_case module}}-,false,true
-glr,{{to_kebab_case module}},glr-initial.sh,{{to_kebab_case tenant}}-{{to_kebab_case module}}-,false,true
-glr,{{to_kebab_case module}},glr-restart.sh,{{to_kebab_case tenant}}-{{to_kebab_case module}}-,false,true
+glr,.,glr.yaml,{{to_kebab_case tenant}}-{{to_kebab_case module}}-,false,true
+glr,.,glr-initial.sh,{{to_kebab_case tenant}}-{{to_kebab_case module}}-,false,true
+glr,.,glr-restart.sh,{{to_kebab_case tenant}}-{{to_kebab_case module}}-,false,true
