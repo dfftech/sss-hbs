@@ -1,0 +1,26 @@
+#!/bin/sh
+# {{to_kebab_case tenant}}-{{to_kebab_case module}} gitlab runner: initial setup
+mkdir -p /tmp/{{to_kebab_case tenant}}-{{to_kebab_case module}}-runner-config
+mkdir -p /tmp/{{to_kebab_case tenant}}-{{to_kebab_case module}}-runner-cache
+
+git pull -f
+docker compose -f src/{{to_kebab_case tenant}}-{{to_kebab_case module}}-glr.yaml down
+docker compose -f src/{{to_kebab_case tenant}}-{{to_kebab_case module}}-glr.yaml up -d
+
+sleep 10
+
+CONFIG=/tmp/{{to_kebab_case tenant}}-{{to_kebab_case module}}-runner-config/config.toml
+
+sed -i '/^\[runners.feature_flags\]/,/^\[runners.docker\]/{/^\[runners.docker\]/!d;}' $CONFIG && \
+sed -i '/^\[\[runners\]\]/a\  request_concurrency = 4' $CONFIG && \
+sed -i '/^\[runners\.docker\]/i\[runners.feature_flags]\n  FF_USE_ADAPTIVE_REQUEST_CONCURRENCY = true\n' $CONFIG && \
+sed -i '/pull_policy/d' $CONFIG && \
+sed -i '/^\[runners\.docker\]/a\  pull_policy = "if-not-present"' $CONFIG && \
+sed -i 's/^concurrent = .*/concurrent = 6/' $CONFIG && \
+sed -i 's/disable_cache = false/disable_cache = true/' $CONFIG
+
+sleep 5
+
+docker compose -f src/{{to_kebab_case tenant}}-{{to_kebab_case module}}-glr.yaml down
+docker compose -f src/{{to_kebab_case tenant}}-{{to_kebab_case module}}-glr.yaml up -d
+

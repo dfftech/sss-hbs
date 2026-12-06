@@ -1,0 +1,25 @@
+services:
+  {{to_kebab_case tenant}}-{{to_kebab_case module}}-glr:
+    image: gitlab/gitlab-runner:alpine
+    container_name: {{to_kebab_case tenant}}-{{to_kebab_case module}}-glr
+    restart: unless-stopped
+
+    volumes:
+      - /tmp/{{to_kebab_case tenant}}-{{to_kebab_case module}}-runner-config:/etc/gitlab-runner
+      - /tmp/{{to_kebab_case tenant}}-{{to_kebab_case module}}-runner-cache:/cache
+      - /var/run/docker.sock:/var/run/docker.sock
+
+    environment:
+      {{to_screaming_snake_case tenant}}_{{to_screaming_snake_case module}}_GLR_TOKEN: ${{to_screaming_snake_case tenant}}_{{to_screaming_snake_case module}}_GLR_TOKEN
+
+    entrypoint: ["/bin/sh","-ec"]
+
+    command:
+      - |
+        if [ ! -f /etc/gitlab-runner/config.toml ]; then
+          gitlab-runner register --non-interactive --url https://gitlab.com/ --token "${{to_screaming_snake_case tenant}}_{{to_screaming_snake_case module}}_GLR_TOKEN" --name {{to_kebab_case tenant}}-{{to_kebab_case module}}-runner --executor docker --docker-image docker:29-cli --docker-privileged
+        fi
+
+        sed -i 's/privileged = false/privileged = true/' /etc/gitlab-runner/config.toml
+
+        exec gitlab-runner run --working-directory=/home/gitlab-runner
