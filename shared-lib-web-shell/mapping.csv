@@ -20,3 +20,4 @@ shared-lib-web-shell,{{app}},vite.config.ts,,false,true
 shared-lib-web-shell,{{app}},.gitlab-ci.yml,,false,true
 shared-lib-web-shell,{{app}},.dockerignore,,false,false
 shared-lib-web-shell,{{app}},Dockerfile,,false,false
+shared-lib-web-shell,{{app}},nginx.conf,,false,true

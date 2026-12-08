@@ -1,0 +1,5 @@
+type,path,name,prefix,overwrite,hbs
+ci-shell,.,Dockerfile,,false,false
+ci-shell,.,nginx.conf,,false,true
+ci-shell,.,.gitlab-ci.yml,,false,true
+ci-shell,.,.dockerignore,,false,false

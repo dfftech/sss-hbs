@@ -1,0 +1,40 @@
+server {
+  listen 80;
+  root   /usr/share/nginx/html;
+  index  index.html index.htm;
+
+  location = /env.js {
+    add_header Cache-Control no-store;
+  }
+
+  # Micro-frontends are served from the shell origin (HTTPS), proxied to their in-cluster Services.
+  # The browser never calls *.svc.cluster.local directly.
+  location /mfe/auth/ {
+    proxy_pass http://{{to_kebab_case module}}-auth-mfe-svc.{{to_kebab_case tenant}}-{{to_kebab_case module}}.svc.cluster.local/;
+    proxy_set_header Host $host;
+  }
+
+  location /mfe/forms/ {
+    proxy_pass http://{{to_kebab_case module}}-forms-mfe-svc.{{to_kebab_case tenant}}-{{to_kebab_case module}}.svc.cluster.local/;
+    proxy_set_header Host $host;
+  }
+
+  location /mfe/profile/ {
+    proxy_pass http://{{to_kebab_case module}}-profile-mfe-svc.{{to_kebab_case tenant}}-{{to_kebab_case module}}.svc.cluster.local/;
+    proxy_set_header Host $host;
+  }
+
+  location /mfe/dashboard/ {
+    proxy_pass http://{{to_kebab_case module}}-dashboard-mfe-svc.{{to_kebab_case tenant}}-{{to_kebab_case module}}.svc.cluster.local/;
+    proxy_set_header Host $host;
+  }
+
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+
+  error_page   500 502 503 504  /50x.html;
+
+  location = /50x.html {
+  }
+}

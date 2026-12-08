@@ -2,8 +2,12 @@ type
 cd-config
 cd-ms
 cd-web
+cd-mf
+cd-shell
 ci-ms
 ci-web
+ci-mf
+ci-shell
 gitignore
 encore-ops
 ops

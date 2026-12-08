@@ -1,0 +1,26 @@
+FROM oven/bun:1.4-alpine AS builder
+
+WORKDIR /app
+
+COPY package.json ./
+RUN bun install
+
+COPY . .
+
+RUN mkdir -p public \
+  && bun run build \
+  && test -d dist
+
+FROM nginx:1.31-alpine AS production
+ENV NODE_ENV=production
+
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+RUN sh -c 'printf "%s\n" "#!/bin/sh" "env | grep -qE \"^REACT_APP_\" || exit 0" "mkdir -p /usr/share/nginx/html" "{" "  echo \"window.env = {\"" "  env | grep -E \"^REACT_APP_\" | while IFS= read -r line; do" "    var_name=\"__DOLLAR__{line%%=*}\"" "    var_value=\"__DOLLAR__{line#*=}\"" "    printf \"  %s: \\\"%s\\\",\\n\" \"__DOLLAR__var_name\" \"__DOLLAR__var_value\"" "  done" "  echo \"};\"" "} > /usr/share/nginx/html/env.js" | sed "s|__DOLLAR__|$(printf "\044")|g" > /docker-entrypoint.d/80-env-config.sh'
+RUN chmod +x /docker-entrypoint.d/80-env-config.sh
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]
