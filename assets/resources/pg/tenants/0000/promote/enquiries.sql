@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS enquiries (
   summary     text,
   file_url    text,
   data        jsonb,
+  type  varchar(255) NOT NULL DEFAULT 'contact-us',
   created_by  varchar(255) NOT NULL DEFAULT 'System',
   updated_by  varchar(255) NOT NULL DEFAULT 'System',
   created_at  timestamptz  NOT NULL DEFAULT now(),
