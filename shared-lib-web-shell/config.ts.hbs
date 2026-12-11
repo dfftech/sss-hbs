@@ -38,7 +38,7 @@ export const navSignal = signal<MenuSource | null>(null);
 /** The texts per language ({ "en-US": {...} }): the library asks for codes, session.ts loads them. */
 export const localeSignal = signal<LocaleBundle | null>(null);
 
-/** The custom themes (sor /content-load?query=theme): null until loaded. */
+/** The theme JSON (sor /content-load?query=theme): light / dark of the company theme by isDark; null until loaded. */
 export const themesSignal = signal<CustomThemesModule | null>(null);
 
 /** The company details (backend reply: appName, companyName, faviconUrl, logoUrl, logoDarkUrl): null until it arrives. */
@@ -49,7 +49,7 @@ export const shellConfig: UiConfig = {
   loadLocale: localeSignal,
   loadSupportLanguages: supportLangSignal,
   loadCompanyDetails: companySignal,
-  loadThemes: themesSignal,
+  loadTheme: themesSignal,
   homePath: '/dashboard',
   layout: {
     defaultLayout: 'aside',
@@ -75,6 +75,7 @@ export const MS_URLS = {
   api: readEnvData(APP_NAME_KEY, 'MS_API_URL') || API_BASE_URL + '/' + MS_PREFIX + '-api',
   events: readEnvData(APP_NAME_KEY, 'MS_EVENTS_URL') || API_BASE_URL + '/' + MS_PREFIX + '-events',
   main: readEnvData(APP_NAME_KEY, 'MS_MAIN_URL') || API_BASE_URL + '/' + MS_PREFIX + '-main',
+  reports: readEnvData(APP_NAME_KEY, 'MS_REPORTS_URL') || API_BASE_URL + '/' + MS_PREFIX + '-reports',
   sor: readEnvData(APP_NAME_KEY, 'MS_SOR_URL') || API_BASE_URL + '/' + MS_PREFIX + '-sor',
   tms: readEnvData(APP_NAME_KEY, 'MS_TMS_URL') || API_BASE_URL + '/' + MS_PREFIX + '-tms',
   util: readEnvData(APP_NAME_KEY, 'MS_UTIL_URL') || API_BASE_URL + '/' + MS_PREFIX + '-util',

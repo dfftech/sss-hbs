@@ -3,10 +3,14 @@ import { toKebabCase } from "dff-util";
 import { signal } from "@preact/signals-react";
 import {
   AppHttp,
+  DEFAULT_COMPANY_THEME,
   fillLocaleBundle,
+  readCompanyDetails,
+  readCompanyThemeName,
   readContent,
   readEnvData,
   toAbsoluteUrl,
+  type CompanySource,
   type CustomThemesModule,
   type LangSource,
   type LocaleBundle,
@@ -40,8 +44,11 @@ export const supportLangSignal = signal<LangSource | null>(null);
 /** The texts per language ({ "en-US": {...} }): the library asks for codes, startConfigData() loads them. */
 export const localeSignal = signal<LocaleBundle | null>(null);
 
-/** The custom themes (sor /content-load?query=theme): null until loaded. */
+/** The theme JSON (sor /content-load?query=theme.<company theme>): light / dark of the company theme by isDark; null until loaded. */
 export const themesSignal = signal<CustomThemesModule | null>(null);
+/** The company details (sor /company-details, shared with the shell: one request per page): its "theme" picks the
+ * light / dark pair. null until loaded. */
+export const companySignal = signal<CompanySource | null>(null);
 
 /** true once the languages were requested (one request, also with StrictMode). */
 let isLanguageRequested = false;
@@ -68,24 +75,54 @@ async function loadTexts(languageCode: string): Promise<LocaleModule> {
   return messages as LocaleModule;
 }
 
-/** true once the themes were requested (one request, also with StrictMode). */
+/** true once the theme JSON was requested (one request, also with StrictMode). */
 let isThemeRequested = false;
-
-/** GET the custom org themes (sor /content-load?query=theme: an object keyed by theme name) into themesSignal. */
-async function loadThemeFile(): Promise<void> {
+/** The theme name of a company details reply ({...} or { data: {...} }): theme, else tenant, else "default". */
+function readThemeName(reply: unknown): string {
+  const details = readCompanyDetails(reply);
+  return readCompanyThemeName(details);
+}
+/**
+ * GET the theme JSON of the company theme (sor /content-load?query=theme.<themeName>): its light + dark theme, isDark
+ * tells them apart. An error or no content: [] (the library logs it and uses DaisyUI light / dark).
+ */
+async function loadThemeFile(themeName: string): Promise<void> {
   if (isThemeRequested) {
     return;
   }
   isThemeRequested = true;
+  if (!themeName) {
+    themesSignal.value = [];
+    return;
+  }
+  const query = `theme.${themeName}`;
   try {
-    const reply = await AppHttp.GetShared(`${MsUrl.sor}/content-load`, { query: "theme" });
-    const themes = readContent(reply, "theme");
-    themesSignal.value = themes as CustomThemesModule;
+    const reply = await AppHttp.GetShared(`${MsUrl.sor}/content-load`, { query: query });
+    const themes = readContent(reply, query) as CustomThemesModule | null;
+    themesSignal.value = themes ?? [];
   } catch {
     themesSignal.value = [];
   }
 }
 
+/** true once the company details were requested (one request, also with StrictMode). */
+let isCompanyRequested = false;
+/** GET the company details once (sor /company-details), then the theme JSON of its theme. On an error: {} and DaisyUI. */
+async function loadCompany(): Promise<void> {
+  if (isCompanyRequested) {
+    return;
+  }
+  isCompanyRequested = true;
+  try {
+    const reply = await AppHttp.GetShared(`${MsUrl.sor}/company-details`);
+    companySignal.value = reply as CompanySource;
+    const themeName = readThemeName(reply);
+    await loadThemeFile(themeName);
+  } catch {
+    companySignal.value = {};
+    await loadThemeFile(DEFAULT_COMPANY_THEME);
+  }
+}
 /** Stops every follower started by startConfigData. */
 function stopAll(stoppers: Array<() => void>): void {
   for (const stop of stoppers) {
@@ -93,10 +130,10 @@ function stopAll(stoppers: Array<() => void>): void {
   }
 }
 
-/** For useEffect in mfe-page.tsx: languages, themes and texts of this MFE. Returns the cleanup. */
+/** For useEffect in mfe-page.tsx: languages, company details (then its theme) and texts of this MFE. Returns the cleanup. */
 export function startConfigData(): () => void {
   void loadLanguages();
-  void loadThemeFile();
+  void loadCompany();
   const stopTexts = fillLocaleBundle(localeSignal, loadTexts);
   return stopAll.bind(null, [stopTexts]);
 }
@@ -105,7 +142,8 @@ export const config: UiConfig = {
   appNameKey: APP_NAME_KEY,
   loadLocale: localeSignal,
   loadSupportLanguages: supportLangSignal,
-  loadThemes: themesSignal,
+  loadTheme: themesSignal,
+  loadCompanyDetails: companySignal,
   layout: { showMenu: false, showScrollToTop: true, toastPosition: "top-end", pageMode: "path" },
   http: {
     baseUrl: API_BASE_URL,
@@ -122,6 +160,7 @@ export const MS_URLS = {
   api: readEnvData(APP_NAME_KEY, 'MS_API_URL') || API_BASE_URL + '/' + MS_PREFIX + '-api',
   events: readEnvData(APP_NAME_KEY, 'MS_EVENTS_URL') || API_BASE_URL + '/' + MS_PREFIX + '-events',
   main: readEnvData(APP_NAME_KEY, 'MS_MAIN_URL') || API_BASE_URL + '/' + MS_PREFIX + '-main',
+  reports: readEnvData(APP_NAME_KEY, 'MS_REPORTS_URL') || API_BASE_URL + '/' + MS_PREFIX + '-reports',
   sor: readEnvData(APP_NAME_KEY, 'MS_SOR_URL') || API_BASE_URL + '/' + MS_PREFIX + '-sor',
   tms: readEnvData(APP_NAME_KEY, 'MS_TMS_URL') || API_BASE_URL + '/' + MS_PREFIX + '-tms',
   util: readEnvData(APP_NAME_KEY, 'MS_UTIL_URL') || API_BASE_URL + '/' + MS_PREFIX + '-util',
