@@ -1,0 +1,40 @@
+# Environment
+@hosturl = http://localhost:{{{port}}}
+
+@Origin = http://localhost:{{{port}}}
+
+### Clear the cache and load it again (no token needed for now)
+POST \{{hosturl}}/cache-refresh
+Origin: \{{Origin}}
+
+### What the cache holds now (no token needed)
+GET \{{hosturl}}/cache-status
+Origin: \{{Origin}}
+
+### Cached themes
+GET \{{hosturl}}/theme-data
+Origin: \{{Origin}}
+
+### Cached theme at a path
+GET \{{hosturl}}/theme-data?query=theme.core
+Origin: \{{Origin}}
+
+### Cached locale files of one language (omit lang for all)
+GET \{{hosturl}}/locale-lang?lang=en-US
+Origin: \{{Origin}}
+
+### Skip the cache: load upstream and update the cache
+GET \{{hosturl}}/theme-data?cache=false
+Origin: \{{Origin}}
+
+### Skip the cache for company details
+GET \{{hosturl}}/company-details?cache=false
+Origin: \{{Origin}}
+
+### Cached supported languages
+GET \{{hosturl}}/support-languages
+Origin: \{{Origin}}
+
+### Supported languages, skip the cache: load from util-ms and update the cache
+GET \{{hosturl}}/support-languages?cache=false
+Origin: \{{Origin}}

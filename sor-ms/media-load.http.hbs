@@ -1,0 +1,45 @@
+# Environment
+@hosturl = http://localhost:{{{port}}}
+@authToken =
+@Origin = http://localhost:{{{port}}}
+
+
+### Top-level file directly under media/
+GET \{{hosturl}}/media-load?query=photo-1.jpg
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### File nested in a media subfolder (.migration/media/abcd/photo-3.jpg)
+GET \{{hosturl}}/media-load?query=photo-3.jpg
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Small variant file
+GET \{{hosturl}}/media-load?query=photo-2-small.jpg
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Video file
+GET \{{hosturl}}/media-load?query=demo.mp4
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Poster image
+GET \{{hosturl}}/media-load?query=demo-poster.jpg
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Missing query param -> error response
+GET \{{hosturl}}/media-load
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Unknown file name -> error response
+GET \{{hosturl}}/media-load?query=does-not-exist.jpg
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Path traversal attempt -> rejected
+GET \{{hosturl}}/media-load?query=..%2F..%2Fpackage.json
+Authorization: \{{authToken}}
+Origin: \{{Origin}}

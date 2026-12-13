@@ -1,0 +1,90 @@
+// app.controller.ts
+// HTTP routes of the app module. Handlers pass the validated input to the service and return its reply.
+import type { Elysia } from "elysia";
+import { AppDto, type AppContentLoadQuery, type AppCacheQuery, type AppIdParams, type AppLoadQuery, type AppLocaleLangQuery, type AppMediaLoadQuery, type AppSiteContentParams, type AppSiteContentQuery, type AppSssUrlQuery, type AppThemeDataQuery } from "./app.dto";
+import type { AppService } from "./app.service";
+
+export class AppController {
+  private readonly service: AppService;
+
+  constructor(service: AppService) {
+    this.service = service;
+  }
+
+  /** GET /load/:id */
+  async LoadQuery(context: { params: AppIdParams; query: AppLoadQuery }): Promise<unknown> {
+    return this.service.LoadService(context.params.id, context.query);
+  }
+
+  /** GET /sss-url */
+  async SssUrl(context: { query: AppSssUrlQuery }): Promise<unknown> {
+    return this.service.SssUrlService(context.query);
+  }
+
+  /** GET /media-load: raw file bytes. */
+  async MediaLoad(context: { query: AppMediaLoadQuery }): Promise<Response> {
+    return this.service.MediaLoadService(context.query.query);
+  }
+
+  /** GET /content-load */
+  async ContentLoad(context: { query: AppContentLoadQuery }): Promise<unknown> {
+    return this.service.ContentLoadService(context.query);
+  }
+
+  /** GET /company-details */
+  async CompanyDetails(context: { query: AppCacheQuery }): Promise<unknown> {
+    return this.service.CompanyService(context.query.cache);
+  }
+
+  /** GET /theme-data?query=theme.core: cached themes, or the part of them at the path. */
+  async ThemeData(context: { query: AppThemeDataQuery }): Promise<unknown> {
+    return this.service.ThemeDataService(context.query.query, context.query.cache);
+  }
+
+  /** GET /locale-lang?lang=en-US: cached locale files of one language (all languages without lang). */
+  async LocaleLang(context: { query: AppLocaleLangQuery }): Promise<unknown> {
+    return this.service.LocaleLangService(context.query.lang, context.query.cache);
+  }
+
+  /** GET /support-languages: cached supported (active, public) languages. */
+  async SupportLanguages(context: { query: AppCacheQuery }): Promise<unknown> {
+    return this.service.SupportLanguagesService(context.query.cache);
+  }
+
+  /** GET /site-content-get/:type */
+  async SiteContent(context: { params: AppSiteContentParams; query: AppSiteContentQuery }): Promise<unknown> {
+    return this.service.SiteContentService(context.params.type, context.query.lang);
+  }
+
+  /** Adds the routes of the module to the given Elysia instance. */
+  register(app: Elysia): void {
+    const loadQuery = this.LoadQuery.bind(this);
+    const sssUrl = this.SssUrl.bind(this);
+    const mediaLoad = this.MediaLoad.bind(this);
+    const contentLoad = this.ContentLoad.bind(this);
+    const companyDetails = this.CompanyDetails.bind(this);
+    const siteContent = this.SiteContent.bind(this);
+    const themeData = this.ThemeData.bind(this);
+    const localeLang = this.LocaleLang.bind(this);
+    const supportLanguages = this.SupportLanguages.bind(this);
+
+    const loadQueryOptions = { params: AppDto.LoadParamsSchema, query: AppDto.LoadQuerySchema };
+    const sssUrlOptions = { query: AppDto.SssUrlQuerySchema };
+    const mediaLoadOptions = { query: AppDto.MediaLoadQuerySchema };
+    const contentLoadOptions = { query: AppDto.ContentLoadQuerySchema };
+    const cacheOptions = { query: AppDto.CacheQuerySchema };
+    const themeDataOptions = { query: AppDto.ThemeDataQuerySchema };
+    const localeLangOptions = { query: AppDto.LocaleLangQuerySchema };
+    const siteContentOptions = { params: AppDto.SiteContentParamsSchema, query: AppDto.SiteContentQuerySchema };
+
+    app.get("/load/:id", loadQueryOptions, loadQuery);
+    app.get("/sss-url", sssUrlOptions, sssUrl);
+    app.get("/media-load", mediaLoadOptions, mediaLoad);
+    app.get("/content-load", contentLoadOptions, contentLoad);
+    app.get("/company-details", cacheOptions, companyDetails);
+    app.get("/site-content-get/:type", siteContentOptions, siteContent);
+    app.get("/theme-data", themeDataOptions, themeData);
+    app.get("/locale-lang", localeLangOptions, localeLang);
+    app.get("/support-languages", cacheOptions, supportLanguages);
+  }
+}

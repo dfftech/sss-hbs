@@ -1,0 +1,85 @@
+// auth.service.ts
+// Forwards the auth requests to util-ms. Bodies are logged through the request logger, which masks sensitive keys.
+import { ConstKeys } from "dff-util";
+import { AppError, AppHttp, readLogger, readToken } from "shared-lib-pg";
+import { MS_URLS } from "../../config";
+import { toUpstreamError } from "../../utils/upstream-error";
+import type {
+  ForgotPasswordRequest,
+  ResetPasswordRequest,
+  SendOtpRequest,
+  SigninRequest,
+  SignupRequest,
+  VerifyAccountRequest,
+  VerifyOtpRequest,
+} from "./auth.dto";
+
+export class AuthService {
+  /** Sign in. */
+  async SigninService(body: SigninRequest): Promise<unknown> {
+    return this.ForwardPost("auth-signin", "Signin body: ", body);
+  }
+
+  /** Sign up. */
+  async SignupService(body: SignupRequest): Promise<unknown> {
+    return this.ForwardPost("auth-signup", "Signup body: ", body);
+  }
+
+  /** Send a one-time password. */
+  async SendOtpService(body: SendOtpRequest): Promise<unknown> {
+    return this.ForwardPost("auth-send-otp", "SendOtp body: ", body);
+  }
+
+  /** Check a one-time password. */
+  async VerifyOtpService(body: VerifyOtpRequest): Promise<unknown> {
+    return this.ForwardPost("auth-verify-otp", "VerifyOtp body: ", body);
+  }
+
+  /** Verify an account with a one-time password. */
+  async VerifyAccountService(body: VerifyAccountRequest): Promise<unknown> {
+    return this.ForwardPost("auth-verify-account", "VerifyAccount body: ", body);
+  }
+
+  /** Start the password reset. */
+  async ForgotPasswordService(body: ForgotPasswordRequest): Promise<unknown> {
+    return this.ForwardPost("auth-forgot-password", "ForgotPassword body: ", body);
+  }
+
+  /** Set a new password. */
+  async ResetPasswordService(body: ResetPasswordRequest): Promise<unknown> {
+    return this.ForwardPost("auth-reset-password", "ResetPassword body: ", body);
+  }
+
+  /**
+   * New token for the request token (the HttpOnly cookie first, else Authorization: Bearer), from util-ms
+   * GET /jwt-regenerate, which checks the signature, the grace period after exp and the max session age.
+   * Without a request token AppHttp would send its own service token (role "api") and util-ms would renew THAT,
+   * so no token -> 401 here, before any upstream call. Any upstream refusal -> 401 too (the web app logs out).
+   */
+  async RegenerateService(): Promise<unknown> {
+    const requestToken = readToken();
+    if (!requestToken) {
+      throw new AppError(ConstKeys.UNAUTHORIZED, 401);
+    }
+    const url = `${MS_URLS.utils}/jwt-regenerate`;
+    try {
+      return await AppHttp.Get(url, {});
+    } catch (error) {
+      const log = readLogger();
+      log.warn("jwt-regenerate refused", { error: toUpstreamError(error).message });
+      throw new AppError(ConstKeys.UNAUTHORIZED, 401);
+    }
+  }
+
+  /** Logs the body and posts it to the util-ms path. */
+  private async ForwardPost(path: string, label: string, body: Record<string, unknown>): Promise<unknown> {
+    const log = readLogger();
+    log.info(label, body);
+    const url = `${MS_URLS.utils}/${path}`;
+    try {
+      return await AppHttp.Post(url, body);
+    } catch (error) {
+      throw toUpstreamError(error);
+    }
+  }
+}

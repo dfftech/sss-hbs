@@ -1,0 +1,292 @@
+// app.service.ts
+// Gateway calls of the app module to util-ms and migrations-ms. AppHttp passes the token, request-id, tenant and
+// branch of the request on. Calls that need a Blob or a fixed tenant header use dff-util Http with the same headers.
+// Upstream failures are rethrown with toUpstreamError(), so replies never show the internal service URLs.
+import { Http } from "dff-util";
+import { AppHttp, TENANT_HEADER, query_params, readLogger, readSessionUser, readTenantId, type ResponseType } from "shared-lib-pg";
+import { MS_URLS, PRIVILEGED_ROLE } from "../../config";
+import { toBlobResponse, toJsonResponse } from "../../utils/raw-response";
+import { toUpstreamError } from "../../utils/upstream-error";
+import type { AppContentLoadQuery, AppLoadQuery, AppSssUrlQuery } from "./app.dto";
+import { cacheStore } from "../cache/cache.store";
+import { AppMapper } from "./app.mapper";
+
+/** Query keys a /load/LANG call may have to be answered from the cache. */
+const LANG_CACHE_KEYS = ["active", "isPublic", "cache"];
+/** content-load queries that are cached. */
+const CONTENT_LOCALES = "locales";
+const CONTENT_THEME = "theme";
+
+/** False only for cache=false: the cached value is skipped, loaded upstream and written to the cache again. */
+function readFromCache(cache: boolean | undefined): boolean {
+  return cache !== false;
+}
+
+/** Message of a failed call, or "" when the error carries none. */
+function readFailureMessage(error: unknown): string {
+  const failure = error as { message?: unknown } | null;
+  if (typeof failure?.message === "string") {
+    return failure.message;
+  }
+  return "";
+}
+
+export class AppService {
+  /**
+   * Query-load of util-ms. Callers without the privileged role get isPublic=true.
+   * LANG with active=true for such a caller is answered from the cache; a miss (or cache=false) loads it and fills the cache.
+   */
+  async LoadService(id: string, query: AppLoadQuery): Promise<unknown> {
+    if (this.IsLangCacheable(id, query)) {
+      return this.SupportLanguagesService(query.cache);
+    }
+    const log = readLogger();
+    const forwarded = query_params();
+    delete forwarded.isPublic;
+    delete forwarded.cache;
+    forwarded.isPublic = this.IsPrivilegedUser() ? "false" : "true";
+
+    const inputData = { id, ...query };
+    log.info("inputData : ", inputData);
+    const url = `${MS_URLS.utils}/query-load/${id}`;
+    try {
+      return await AppHttp.Get(url, forwarded);
+    } catch (error) {
+      throw toUpstreamError(error);
+    }
+  }
+
+  /** Signed upload URL from util-ms. The type is required; without it the reply is an error envelope. */
+  async SssUrlService(query: AppSssUrlQuery): Promise<ResponseType> {
+    if (!query.type) {
+      return { status: "error", error: "Type is missing" };
+    }
+    const log = readLogger();
+    const params = { fileName: query.fileName, private: query.private ?? false, type: query.type };
+    log.info("SSS URL proxy → util-ms", params);
+    const url = `${MS_URLS.utils}/sss-url`;
+    try {
+      return await AppHttp.Get(url, params);
+    } catch (error) {
+      throw toUpstreamError(error);
+    }
+  }
+
+  /**
+   * File bytes from migrations-ms, streamed as they are. migrations-ms does not check the status of
+   * the file call in dff-util, so an upstream error body is passed on with the status 200 (as before).
+   */
+  async MediaLoadService(query: string | undefined): Promise<Response> {
+    if (!query) {
+      const missingBody = { status: "error", error: "query is missing" };
+      return toJsonResponse(400, missingBody);
+    }
+    const log = readLogger();
+    const params = { query };
+    log.info("Media load proxy → migrations-ms", params);
+
+    const url = `${MS_URLS.migrations}/media-load`;
+    const fullUrl = AppHttp.FullUrl(url);
+    const headers = AppHttp.Headers();
+    try {
+      const blob = await Http.FileDownload(fullUrl, params, headers);
+      return toBlobResponse(blob);
+    } catch (error) {
+      const message = readFailureMessage(error);
+      const logData = { query, error: message || error };
+      log.error("Media load proxy failed", logData);
+      const errorBody = { status: "error", error: message || "Media load failed" };
+      return toJsonResponse(502, errorBody);
+    }
+  }
+
+  /**
+   * Content tree or entry of migrations-ms. "locales" and "theme" and every path below them (locales.en-US.app,
+   * theme.core ...) are answered from the cache; a path the cached tree does not contain goes to migrations-ms,
+   * which gives the usual error. cache=false loads the whole root tree upstream and replaces the cached one.
+   */
+  async ContentLoadService(query: AppContentLoadQuery): Promise<unknown> {
+    const queryText = query.query ?? "";
+    if (this.IsContentRoot(queryText, CONTENT_LOCALES)) {
+      const getLocales = cacheStore.getLocales.bind(cacheStore);
+      const setLocales = cacheStore.setLocales.bind(cacheStore);
+      return this.CachedContentService(query, queryText, CONTENT_LOCALES, getLocales, setLocales);
+    }
+    if (this.IsContentRoot(queryText, CONTENT_THEME)) {
+      const getTheme = cacheStore.getTheme.bind(cacheStore);
+      const setTheme = cacheStore.setTheme.bind(cacheStore);
+      return this.CachedContentService(query, queryText, CONTENT_THEME, getTheme, setTheme);
+    }
+    return this.FetchContentService(query);
+  }
+
+  /**
+   * Themes from the cache (content-load?query=theme), narrowed to the path ("theme.core", or "core" alone).
+   * A miss (or cache=false) loads them from migrations-ms and fills the cache; a path not in the tree goes upstream.
+   */
+  async ThemeDataService(path: string | undefined, cache?: boolean): Promise<unknown> {
+    let queryText = CONTENT_THEME;
+    if (path) {
+      queryText = this.IsContentRoot(path, CONTENT_THEME) ? path : `${CONTENT_THEME}.${path}`;
+    }
+    const query = { query: queryText, cache };
+    return this.ContentLoadService(query);
+  }
+
+  /**
+   * Locale files of one language from the cache (content-load?query=locales.<lang>); without lang every language.
+   * A miss loads the locales tree from migrations-ms and fills the cache; a language not in the tree goes upstream.
+   */
+  async LocaleLangService(lang: string | undefined, cache?: boolean): Promise<unknown> {
+    const queryText = lang ? `${CONTENT_LOCALES}.${lang}` : CONTENT_LOCALES;
+    const query = { query: queryText, cache };
+    return this.ContentLoadService(query);
+  }
+
+  /** True when the query is the root ("theme") or a path below it ("theme.core"). */
+  private IsContentRoot(queryText: string, root: string): boolean {
+    return queryText === root || queryText.startsWith(`${root}.`);
+  }
+
+  /** The cached tree of a root (loaded once on a miss), narrowed to the requested path. */
+  private async CachedContentService(
+    query: AppContentLoadQuery,
+    queryText: string,
+    root: string,
+    read: () => unknown,
+    save: (value: unknown) => void,
+  ): Promise<unknown> {
+    let tree = readFromCache(query.cache) ? read() : undefined;
+    if (tree === undefined) {
+      const rootQuery = { query: root };
+      const reply = await this.FetchContentService(rootQuery);
+      tree = AppMapper.ToCachedReply(reply);
+      save(tree);
+    }
+    if (queryText === root) {
+      return AppMapper.CachedReply(tree);
+    }
+    const path = queryText.slice(root.length + 1).split(".");
+    const found = AppMapper.FindInReply(tree, path);
+    if (found === undefined) {
+      return this.FetchContentService(query);
+    }
+    return { status: 200, data: found.value };
+  }
+
+  private async FetchContentService(query: AppContentLoadQuery): Promise<unknown> {
+    const log = readLogger();
+    const params = { query: query.query };
+    log.info("Content load proxy → migrations-ms", params);
+    const url = `${MS_URLS.migrations}/content-load`;
+    try {
+      return await AppHttp.Get(url, params);
+    } catch (error) {
+      throw toUpstreamError(error);
+    }
+  }
+
+  /** Branding company settings of the tenant as a view: from the cache, or (miss or cache=false) from util-ms, then cached. */
+  async CompanyService(cache?: boolean): Promise<unknown> {
+    const tenantId = readTenantId();
+    if (tenantId !== undefined && readFromCache(cache)) {
+      const cached = cacheStore.getCompany(tenantId);
+      if (cached !== undefined) {
+        return AppMapper.CachedReply(cached);
+      }
+    }
+    const view = await this.FetchCompanyService();
+    if (tenantId !== undefined) {
+      cacheStore.setCompany(tenantId, view);
+    }
+    return AppMapper.CachedReply(view);
+  }
+
+  private async FetchCompanyService(): Promise<unknown> {
+    const log = readLogger();
+    log.info("Company details proxy → util-ms");
+    const url = `${MS_URLS.utils}/company-details`;
+    const emptyParams = {};
+    try {
+      const respData = await AppHttp.Get(url, emptyParams);
+      return AppMapper.CompanyToReply(respData);
+    } catch (error) {
+      throw toUpstreamError(error);
+    }
+  }
+
+  /** Site content of one type from util-ms. The call always uses the "core" tenant. */
+  async SiteContentService(type: string, lang: string | undefined): Promise<unknown> {
+    const log = readLogger();
+    const logData = { type, lang };
+    log.info("Site content proxy → util-ms", logData);
+
+    const params: Record<string, string> = {};
+    if (lang) {
+      params.lang = lang;
+    }
+    const headers = { ...AppHttp.Headers(), [TENANT_HEADER]: "core" };
+    const url = `${MS_URLS.utils}/site-content-get/${type}`;
+    const fullUrl = AppHttp.FullUrl(url);
+    try {
+      return await Http.Get(fullUrl, params, headers);
+    } catch (error) {
+      throw toUpstreamError(error);
+    }
+  }
+
+  /** True for /load/LANG?active=true of a caller that gets the public content (the cached one). */
+  private IsLangCacheable(id: string, query: AppLoadQuery): boolean {
+    if (id !== "LANG" || query.active !== true || query.type !== undefined) {
+      return false;
+    }
+    if (this.IsPrivilegedUser()) {
+      return false;
+    }
+    const keys = Object.keys(query_params());
+    for (const key of keys) {
+      if (!LANG_CACHE_KEYS.includes(key)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Supported languages (load/LANG?active=true, public content) from the cache; a miss (or cache=false) loads them
+   * from util-ms and fills the cache. Used by GET /support-languages and by /load/LANG?active=true.
+   */
+  async SupportLanguagesService(cache?: boolean): Promise<unknown> {
+    const cached = readFromCache(cache) ? cacheStore.getSupportLanguages() : undefined;
+    if (cached !== undefined) {
+      return AppMapper.CachedReply(cached);
+    }
+    const log = readLogger();
+    log.info("supportLanguages cache miss or cache=false → util-ms");
+    const url = `${MS_URLS.utils}/query-load/LANG`;
+    const params = { active: true, isPublic: "true" };
+    try {
+      const reply = await AppHttp.Get(url, params);
+      const stored = AppMapper.ToCachedReply(reply);
+      cacheStore.setSupportLanguages(stored);
+      return AppMapper.CachedReply(stored);
+    } catch (error) {
+      throw toUpstreamError(error);
+    }
+  }
+
+  /** True when the session of the request has the privileged role (case-insensitive). */
+  private IsPrivilegedUser(): boolean {
+    const session = readSessionUser();
+    const roles: string[] = ([] as string[]).concat(session.roles ?? []);
+    const expectedRole = PRIVILEGED_ROLE.toUpperCase();
+    for (const role of roles) {
+      const roleText = String(role);
+      const roleName = roleText.toUpperCase();
+      if (roleName === expectedRole) {
+        return true;
+      }
+    }
+    return false;
+  }
+}

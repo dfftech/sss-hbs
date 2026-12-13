@@ -1,0 +1,32 @@
+// cache.module.ts
+// Cache module: POST /cache-refresh, GET /cache-status (both open for now). When the service starts it loads company details of all tenants, the locale files and
+// the language list into the CacheStore. Server startup does not wait for it.
+import { Elysia, type AnyElysia } from "elysia";
+import type { Database, IModule } from "shared-lib-pg";
+import { AppService } from "../app/app.service";
+import { CacheController } from "./cache.controller";
+import { CacheService, runWarmUp } from "./cache.service";
+import { cacheStore } from "./cache.store";
+
+export class CacheModule implements IModule {
+  private readonly service: CacheService;
+  private readonly controller: CacheController;
+
+  constructor(database: Database) {
+    const appService = new AppService();
+    this.service = new CacheService(database, cacheStore, appService);
+    this.controller = new CacheController(this.service);
+  }
+
+  register(app: AnyElysia): void {
+    // TODO: protect cache-refresh with authPlugin({ roles: [PRIVILEGED_ROLE] }) again.
+    const routes = new Elysia({ name: "cache-routes" });
+    this.controller.register(routes);
+    app.use(routes);
+    const warmUp = runWarmUp(this.service);
+    warmUp.catch(ignoreWarmUpError);
+  }
+}
+
+/** runWarmUp logs its own failures; this only keeps the promise from ending unhandled. */
+function ignoreWarmUpError(): void {}

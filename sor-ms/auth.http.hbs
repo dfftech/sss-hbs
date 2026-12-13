@@ -1,0 +1,109 @@
+# Auth module: sign-in, sign-up, one-time passwords and password reset, forwarded to util-ms (modules/auth)
+# Bodies are JSON. Passwords and OTPs are masked in the gateway logs.
+
+# Environment
+@hosturl = http://localhost:{{{port}}}
+@authToken =
+@Origin = http://localhost:{{{port}}}
+
+### Sign in with a password
+POST \{{hosturl}}/auth-signin
+Content-Type: application/json
+Origin: \{{Origin}}
+x-tenant-id: local
+
+{
+  "userid": "user@example.com",
+  "password": "change-me",
+  "provider": "local"
+}
+
+### Sign in without password -> 422 INVALID_DATA
+POST \{{hosturl}}/auth-signin
+Content-Type: application/json
+Origin: \{{Origin}}
+
+{
+  "userid": "super@admin.com",
+  "provider": "local"
+}
+
+### Sign up with the required fields only
+POST \{{hosturl}}/auth-signup
+Content-Type: application/json
+Origin: \{{Origin}}
+
+{
+  "userid": "new.user@example.com",
+  "provider": "local"
+}
+
+### Sign up with every optional field
+POST \{{hosturl}}/auth-signup
+Content-Type: application/json
+Origin: \{{Origin}}
+
+{
+  "userid": "new.user@example.com",
+  "password": "change-me",
+  "name": "New User",
+  "persona": "homeowner",
+  "provider": "local",
+  "email": "new.user@example.com",
+  "mobile": "5555550100",
+  "telCode": "+1",
+  "pic": "avatar.png",
+  "lang": ["en-US", "fr-FR"]
+}
+
+### Send a one-time password to a user
+POST \{{hosturl}}/auth-send-otp
+Content-Type: application/json
+Origin: \{{Origin}}
+
+{
+  "userid": "user@example.com"
+}
+
+### Verify a one-time password
+POST \{{hosturl}}/auth-verify-otp
+Content-Type: application/json
+Origin: \{{Origin}}
+
+{
+  "otp": "123456",
+  "otpId": "otp-id-from-send-otp",
+  "uid": "user-id",
+  "navigate": true
+}
+
+### Verify an account with a one-time password
+POST \{{hosturl}}/auth-verify-account
+Content-Type: application/json
+Origin: \{{Origin}}
+
+{
+  "userid": "user@example.com",
+  "otpId": "otp-id-from-send-otp"
+}
+
+### Start the password reset (sends the reset OTP)
+POST \{{hosturl}}/auth-forgot-password
+Content-Type: application/json
+Origin: \{{Origin}}
+
+{
+  "userid": "user@example.com",
+  "lang": "en-US"
+}
+
+### Set a new password with the OTP from the reset
+POST \{{hosturl}}/auth-reset-password
+Content-Type: application/json
+Origin: \{{Origin}}
+
+{
+  "userid": "user@example.com",
+  "otpId": "otp-id-from-forgot-password",
+  "password": "new-password"
+}

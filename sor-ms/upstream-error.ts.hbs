@@ -1,0 +1,13 @@
+// upstream-error.ts
+// dff-util throws a failed upstream call as { url, requestId, error }. The library turns an unknown error into a
+// 500 reply that carries the error text, so the raw object would expose the internal service URL to the client.
+// toUpstreamError() keeps only the upstream message, which is what the Encore version returned as well.
+import { readErrorText } from "shared-lib-pg";
+
+/** Error with the message of the upstream failure; the original object stays in `cause` for the logs. */
+export function toUpstreamError(error: unknown): Error {
+  const failure = error as { error?: unknown } | null;
+  const inner = failure?.error ?? error;
+  const message = readErrorText(inner);
+  return new Error(message, { cause: error });
+}

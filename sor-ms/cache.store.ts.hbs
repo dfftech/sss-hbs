@@ -1,0 +1,110 @@
+// cache.store.ts
+// In-memory cache (bun-cache, SQLite :memory:) of the data loaded at startup: company details per tenant, all locale files, the themes and the supported languages.
+// The store is application data, not request data, so one instance is shared by the module.
+import { BunCache } from "bun-cache";
+
+/** Counts and flags of the cached data. */
+export type CacheSummary = {
+  loadedAt: string | undefined;
+  companies: number;
+  hasLocales: boolean;
+  hasTheme: boolean;
+  hasSupportLanguages: boolean;
+};
+
+/** Keys of the entries in the bun-cache store. */
+const LOCALES_KEY = "locales";
+const SUPPORT_LANGUAGES_KEY = "supportLanguages";
+const THEME_KEY = "theme";
+const COMPANY_KEY_PREFIX = "company:";
+
+export class CacheStore {
+  /** In-memory SQLite store (bun-cache). Entries do not expire; they live until clear() or a restart. */
+  private readonly cache = new BunCache();
+  /** bun-cache cannot list its keys, so the tenant ids with company details are tracked here. */
+  private readonly companyTenantIds = new Set<string>();
+  private loadedAtText: string | undefined = undefined;
+
+  /** Value of a key, or undefined when not cached (bun-cache returns null for a missing key). */
+  private read(key: string): unknown {
+    const value = this.cache.get<unknown>(key);
+    return value === null ? undefined : value;
+  }
+
+  /** Replaces the company details of one tenant. */
+  setCompany(tenantId: string, company: unknown): void {
+    this.cache.put(COMPANY_KEY_PREFIX + tenantId, company);
+    this.companyTenantIds.add(tenantId);
+  }
+
+  /** Company details of a tenant, or undefined when not cached. */
+  getCompany(tenantId: string): unknown {
+    return this.read(COMPANY_KEY_PREFIX + tenantId);
+  }
+
+  /** Ids of the tenants that have cached company details. */
+  getCompanyTenantIds(): string[] {
+    return [...this.companyTenantIds];
+  }
+
+  /** Replaces the locale files of all languages (reply of content-load?query=locales). */
+  setLocales(locales: unknown): void {
+    this.cache.put(LOCALES_KEY, locales);
+  }
+
+  /** Locale files of all languages, or undefined when not cached. */
+  getLocales(): unknown {
+    return this.read(LOCALES_KEY);
+  }
+
+  /** Replaces the supported (active, public) languages (reply of load/LANG?active=true). */
+  setSupportLanguages(supportLanguages: unknown): void {
+    this.cache.put(SUPPORT_LANGUAGES_KEY, supportLanguages);
+  }
+
+  /** Supported languages, or undefined when not cached. */
+  getSupportLanguages(): unknown {
+    return this.read(SUPPORT_LANGUAGES_KEY);
+  }
+
+  /** Replaces the themes (reply of content-load?query=theme). */
+  setTheme(theme: unknown): void {
+    this.cache.put(THEME_KEY, theme);
+  }
+
+  /** Themes, or undefined when not cached. */
+  getTheme(): unknown {
+    return this.read(THEME_KEY);
+  }
+
+  /** Removes everything from the cache. */
+  clear(): void {
+    this.cache.clear();
+    this.companyTenantIds.clear();
+    this.loadedAtText = undefined;
+  }
+
+  /** What the cache holds now (no data, only counts and flags). */
+  summary(): CacheSummary {
+    return {
+      loadedAt: this.loadedAtText,
+      companies: this.companyTenantIds.size,
+      hasLocales: this.cache.hasKey(LOCALES_KEY),
+      hasTheme: this.cache.hasKey(THEME_KEY),
+      hasSupportLanguages: this.cache.hasKey(SUPPORT_LANGUAGES_KEY),
+    };
+  }
+
+  /** Marks the end of a warm-up run. */
+  markLoaded(): void {
+    this.loadedAtText = new Date().toISOString();
+  }
+
+  /** ISO time of the last finished warm-up, or undefined before the first one. */
+  getLoadedAt(): string | undefined {
+    return this.loadedAtText;
+  }
+}
+
+/** The one cache of the service, shared by the app module (reads) and the cache module (loads and refreshes). */
+export const cacheStore = new CacheStore();

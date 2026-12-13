@@ -1,0 +1,41 @@
+# Environment
+@hosturl = http://localhost:{{{port}}}
+//@hosturl = https://api-np.deeptechfoundry.ca/api/botnbolt-sor
+@authToken =
+@Origin = http://localhost:{{{port}}}
+
+
+### List every locale/namespace under .migration/locales
+GET \{{hosturl}}/content-load?query=locales
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Every namespace for a single locale
+GET \{{hosturl}}/content-load?query=locales.en-US
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### A single namespace file for a locale
+GET \{{hosturl}}/content-load?query=locales.en-US.app
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Drill into a key inside that namespace
+GET \{{hosturl}}/content-load?query=locales.en-US.app.name
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Non-English locale
+GET \{{hosturl}}/content-load?query=locales.fr-FR.nav
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Missing query param -> error response
+GET \{{hosturl}}/content-load
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Unknown path -> error response
+GET \{{hosturl}}/content-load?query=locales.xx-XX
+Authorization: \{{authToken}}
+Origin: \{{Origin}}

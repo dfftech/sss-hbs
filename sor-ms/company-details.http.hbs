@@ -1,0 +1,21 @@
+# Environment
+@hosturl = https://api-np.deeptechfoundry.ca/api/botnbolt-sor
+@authToken =
+@Origin = http://localhost:{{{port}}}
+
+
+### Get branding company settings
+GET \{{hosturl}}/company-details
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Get branding company settings (explicit tenant)
+GET \{{hosturl}}/company-details
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+x-tenant-id: core
+
+###
+GET \{{hosturl}}/content-load?query=locales.en-US
+Authorization: \{{authToken}}
+Origin: \{{Origin}}

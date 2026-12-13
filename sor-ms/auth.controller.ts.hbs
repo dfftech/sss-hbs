@@ -1,0 +1,122 @@
+// auth.controller.ts
+// HTTP routes of the auth module. Each route forwards its validated body to the service.
+import type { Cookie, Elysia } from "elysia";
+import { AuthDto, type ForgotPasswordRequest, type ResetPasswordRequest, type SendOtpRequest, type SigninRequest, type SignupRequest, type VerifyAccountRequest, type VerifyOtpRequest } from "./auth.dto";
+import type { AuthService } from "./auth.service";
+
+/**
+ * The HttpOnly token cookie. The web app and the API are on different sites, so SameSite=None + Secure + Partitioned.
+ * dff-core-stack-pg sets the same cookie again after /jwt-regenerate: keep name and attributes equal there.
+ */
+const TOKEN_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: true,
+  sameSite: "none",
+  partitioned: true,
+  path: "/",
+} as const;
+
+/** Token lifetime + grace period in seconds (APISIX exp 900 + lifetime_grace_period 900); the cookie lives as long. */
+const TOKEN_COOKIE_MAX_AGE = 900 + 900;
+
+/** Sets the token cookie from a util-ms reply: { data: { token, ... }, meta }, or an older top-level { token }. */
+function setTokenCookieFromReply(cookie: Record<string, Cookie<unknown>>, result: unknown): void {
+  const reply = result as { token?: unknown; data?: { token?: unknown } } | null;
+  const token = reply?.data?.token ?? reply?.token;
+  if (typeof token === "string" && token) {
+    // Elysia maxAge is in seconds.
+    cookie.token.set({ ...TOKEN_COOKIE_OPTIONS, value: token, maxAge: TOKEN_COOKIE_MAX_AGE });
+  }
+}
+
+export class AuthController {
+  private readonly service: AuthService;
+
+  constructor(service: AuthService) {
+    this.service = service;
+  }
+
+  /** POST /auth-signin */
+  async Signin(context: { body: SigninRequest; cookie: Record<string, Cookie<unknown>> }): Promise<unknown> {
+    const result = await this.service.SigninService(context.body);
+    setTokenCookieFromReply(context.cookie, result);
+    return result;
+  }
+
+  /**
+   * GET /jwt-regenerate: renews the token of the HttpOnly cookie (or the Bearer header) through util-ms and sets
+   * the new token as the cookie. Public route at the gateway: util-ms checks signature, grace period and max age.
+   */
+  async Regenerate(context: { cookie: Record<string, Cookie<unknown>> }): Promise<unknown> {
+    const result = await this.service.RegenerateService();
+    setTokenCookieFromReply(context.cookie, result);
+    return result;
+  }
+
+  /** POST /auth-signout: expires the HttpOnly token cookie (the browser can not remove it). Needs no valid token. */
+  async Signout(context: { cookie: Record<string, Cookie<unknown>> }): Promise<unknown> {
+    context.cookie.token.set({ ...TOKEN_COOKIE_OPTIONS, value: "", maxAge: 0 });
+    return { data: { isSignedOut: true } };
+  }
+
+  /** POST /auth-signup */
+  async Signup(context: { body: SignupRequest }): Promise<unknown> {
+    return this.service.SignupService(context.body);
+  }
+
+  /** POST /auth-send-otp */
+  async SendOtp(context: { body: SendOtpRequest }): Promise<unknown> {
+    return this.service.SendOtpService(context.body);
+  }
+
+  /** POST /auth-verify-otp */
+  async VerifyOtp(context: { body: VerifyOtpRequest }): Promise<unknown> {
+    return this.service.VerifyOtpService(context.body);
+  }
+
+  /** POST /auth-verify-account */
+  async VerifyAccount(context: { body: VerifyAccountRequest }): Promise<unknown> {
+    return this.service.VerifyAccountService(context.body);
+  }
+
+  /** POST /auth-forgot-password */
+  async ForgotPassword(context: { body: ForgotPasswordRequest }): Promise<unknown> {
+    return this.service.ForgotPasswordService(context.body);
+  }
+
+  /** POST /auth-reset-password */
+  async ResetPassword(context: { body: ResetPasswordRequest }): Promise<unknown> {
+    return this.service.ResetPasswordService(context.body);
+  }
+
+  /** Adds the routes of the module to the given Elysia instance. */
+  register(app: Elysia): void {
+    const signin = this.Signin.bind(this);
+    const signout = this.Signout.bind(this);
+    const regenerate = this.Regenerate.bind(this);
+    const signup = this.Signup.bind(this);
+    const sendOtp = this.SendOtp.bind(this);
+    const verifyOtp = this.VerifyOtp.bind(this);
+    const verifyAccount = this.VerifyAccount.bind(this);
+    const forgotPassword = this.ForgotPassword.bind(this);
+    const resetPassword = this.ResetPassword.bind(this);
+
+    const signinOptions = { body: AuthDto.SigninSchema };
+    const signupOptions = { body: AuthDto.SignupSchema };
+    const sendOtpOptions = { body: AuthDto.SendOtpSchema };
+    const verifyOtpOptions = { body: AuthDto.VerifyOtpSchema };
+    const verifyAccountOptions = { body: AuthDto.VerifyAccountSchema };
+    const forgotPasswordOptions = { body: AuthDto.ForgotPasswordSchema };
+    const resetPasswordOptions = { body: AuthDto.ResetPasswordSchema };
+
+    app.post("/auth-signin", signinOptions, signin);
+    app.post("/auth-signout", signout);
+    app.get("/jwt-regenerate", regenerate);
+    app.post("/auth-signup", signupOptions, signup);
+    app.post("/auth-send-otp", sendOtpOptions, sendOtp);
+    app.post("/auth-verify-otp", verifyOtpOptions, verifyOtp);
+    app.post("/auth-verify-account", verifyAccountOptions, verifyAccount);
+    app.post("/auth-forgot-password", forgotPasswordOptions, forgotPassword);
+    app.post("/auth-reset-password", resetPasswordOptions, resetPassword);
+  }
+}

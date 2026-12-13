@@ -1,0 +1,22 @@
+// auth.module.ts
+// Auth module: sign in, sign up, one-time passwords and password reset, forwarded to util-ms.
+// It needs no database, so it takes no constructor argument; the Application creates it with new AuthModule().
+import { Elysia, type AnyElysia } from "elysia";
+import type { IModule } from "shared-lib-pg";
+import { AuthController } from "./auth.controller";
+import { AuthService } from "./auth.service";
+
+export class AuthModule implements IModule {
+  private readonly controller: AuthController;
+
+  constructor() {
+    const service = new AuthService();
+    this.controller = new AuthController(service);
+  }
+
+  register(app: AnyElysia): void {
+    const routes = new Elysia({ name: "auth-routes" });
+    this.controller.register(routes);
+    app.use(routes);
+  }
+}

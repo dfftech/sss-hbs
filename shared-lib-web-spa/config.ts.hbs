@@ -5,55 +5,24 @@ import {
   companySignal,
   localeSignal,
   navSignal,
-  supportLangSignal,
   themesSignal,
 } from './app-init/app-init-signals.ts';
 
 /** Key / base name (ENV_BASE_NAME): AppStorage keys ORG-TOKEN, ORG-LANG ...; window.env REACT_APP_{{{base}}}_... */
 const APP_NAME_KEY = '{{{base}}}';
 
-/** Service name prefix: "ORG" -> "org" -> /org-api, /org-sor ... */
-const APP_API_KEY = APP_NAME_KEY.toLowerCase();
 
 /** window.env.REACT_APP_{{{base}}}_API_BASE_URL (public/env.js), else "/api" on this site. */
 const envBaseUrl = readEnvData(APP_NAME_KEY, "API_BASE_URL");
 const API_BASE_URL = toAbsoluteUrl(envBaseUrl ?? "/api");
 
-/**
- * Service paths of this project. They are paths: AppHttp adds the base URL (http.baseUrl / window.env API_BASE_URL),
- * so MsUrl.sor + "/company-details" -> https://<site>/api/org-sor/company-details.
- * From sor: company details, languages (/load/LANG), locales and themes (/content-load), branches (/load/BRANCHS).
- * From utils: the menu (/authorization/<persona>?roles=<roles>).
- */
-export const MsUrl = {
-  api: `/${APP_API_KEY}-api`,
-  main: `/${APP_API_KEY}-api`,
-  sor: `/${APP_API_KEY}-sor`,
-  events: `/${APP_API_KEY}-events`,
-  tms: `/${APP_API_KEY}-tms`,
-  utils: `/${APP_API_KEY}-util`,
-};
-
-export const config: UiConfig = {
-  appNameKey: APP_NAME_KEY,
-  defaultLanguage: "en-US",
-  loadLocale: localeSignal,
-  loadTheme: themesSignal,
-  homePath: "/",
-  layout: { menuMode: "sidebar", isSidebarCollapsible: true, headerSettings: "menu", toastPosition: "top-end" },
-  http: {
-    baseUrl: API_BASE_URL,
-    logoutUrl: "/",
-  },
-  loadMenuNavigation: navSignal,
-  loadSupportLanguages: supportLangSignal,
-  loadCompanyDetails: companySignal,
-};
-
 /** Base URL + prefix of the services: <API_BASE_URL>/<base-name>-<service>. */
 const MS_PREFIX = toKebabCase(APP_NAME_KEY);
-
-/** Full service URLs: window.env REACT_APP_{{{base}}}_MS_<NAME>_URL (public/env.js), else API_BASE_URL/<base-name>-<service>. */
+/**
+ * Full service URLs: window.env REACT_APP_{{{base}}}_MS_<NAME>_URL (public/env.js), else API_BASE_URL/<base-name>-<service>,
+ * so MS_URLS.sor + "/company-details" -> https://<site>/api/org-sor/company-details.
+ * From sor: company details, locales and themes (/content-load), branches. From util: the menu (/authorization/<persona>).
+ */
 export const MS_URLS = {
   api: readEnvData(APP_NAME_KEY, 'MS_API_URL') || API_BASE_URL + '/' + MS_PREFIX + '-api',
   events: readEnvData(APP_NAME_KEY, 'MS_EVENTS_URL') || API_BASE_URL + '/' + MS_PREFIX + '-events',
@@ -62,4 +31,25 @@ export const MS_URLS = {
   sor: readEnvData(APP_NAME_KEY, 'MS_SOR_URL') || API_BASE_URL + '/' + MS_PREFIX + '-sor',
   tms: readEnvData(APP_NAME_KEY, 'MS_TMS_URL') || API_BASE_URL + '/' + MS_PREFIX + '-tms',
   util: readEnvData(APP_NAME_KEY, 'MS_UTIL_URL') || API_BASE_URL + '/' + MS_PREFIX + '-util',
+};
+
+export const config: UiConfig = {
+  appNameKey: APP_NAME_KEY,
+  defaultLanguage: "en-US",
+  locale: localeSignal,
+  theme: themesSignal,
+  homePath: "/",
+  layout: { menuMode: "sidebar", isSidebarCollapsible: true, headerSettings: "menu", toastPosition: "top-end" },
+  http: {
+    baseUrl: API_BASE_URL,
+    logoutUrl: "/",
+    regenerateUrl: `${MS_URLS.sor}/jwt-regenerate`,     // JwtValid false -> new token (sor reads the cookie, sets the new one); error -> log out
+    signoutUrl: `${MS_URLS.sor}/auth-signout`,           // endSession POSTs here first: the server expires the HttpOnly token cookie
+    // OtpModal: send { userid } / verify { otp, oid, uid }; "Resend code" after resendSeconds.
+    otp: { sendUrl: `${MS_URLS.sor}/otp-send`, verifyUrl: `${MS_URLS.sor}/otp-verify`, resendSeconds: 180 },
+    // AppHttp.Load(id) GETs `${loadUrl}/${id}` (the option lists).
+    loadUrl: `${MS_URLS.sor}/load`,
+  },
+  menuNavigation: navSignal,
+  companyDetails: companySignal,
 };

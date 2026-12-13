@@ -1,0 +1,40 @@
+// app.dto.ts
+// Request schemas of the app module. Elysia validates every request against them; the types come from the schemas.
+import { t } from "elysia";
+import type { Static } from "shared-lib-pg";
+
+export class AppDto {
+  static readonly LoadParamsSchema = t.Object({ id: t.String() });
+  static readonly LoadQuerySchema = t.Object({
+    type: t.Optional(t.String()),
+    active: t.Optional(t.Boolean()),
+    cache: t.Optional(t.Boolean()),
+  });
+  static readonly SssUrlQuerySchema = t.Object({
+    fileName: t.String(),
+    private: t.Optional(t.Boolean()),
+    /** Upload category for util-ms (e.g. "visualizer"). */
+    type: t.Optional(t.String()),
+  });
+  static readonly MediaLoadQuerySchema = t.Object({ query: t.Optional(t.String()) });
+  static readonly ContentLoadQuerySchema = t.Object({ query: t.Optional(t.String()), cache: t.Optional(t.Boolean()) });
+  /** cache=false skips the cached value: the data is loaded upstream and the cache is updated with it. */
+  static readonly CacheQuerySchema = t.Object({ cache: t.Optional(t.Boolean()) });
+  static readonly SiteContentParamsSchema = t.Object({ type: t.String() });
+  static readonly SiteContentQuerySchema = t.Object({ lang: t.Optional(t.String()) });
+  /** Locale code (e.g. "en-US"); without it every locale is returned. */
+  /** Path in the theme tree, e.g. "theme.core" (or "core"); without it the whole tree. */
+  static readonly ThemeDataQuerySchema = t.Object({ query: t.Optional(t.String()), cache: t.Optional(t.Boolean()) });
+  static readonly LocaleLangQuerySchema = t.Object({ lang: t.Optional(t.String()), cache: t.Optional(t.Boolean()) });
+}
+
+export type AppIdParams = Static<typeof AppDto.LoadParamsSchema>;
+export type AppLoadQuery = Static<typeof AppDto.LoadQuerySchema>;
+export type AppSssUrlQuery = Static<typeof AppDto.SssUrlQuerySchema>;
+export type AppMediaLoadQuery = Static<typeof AppDto.MediaLoadQuerySchema>;
+export type AppContentLoadQuery = Static<typeof AppDto.ContentLoadQuerySchema>;
+export type AppSiteContentParams = Static<typeof AppDto.SiteContentParamsSchema>;
+export type AppSiteContentQuery = Static<typeof AppDto.SiteContentQuerySchema>;
+export type AppLocaleLangQuery = Static<typeof AppDto.LocaleLangQuerySchema>;
+export type AppCacheQuery = Static<typeof AppDto.CacheQuerySchema>;
+export type AppThemeDataQuery = Static<typeof AppDto.ThemeDataQuerySchema>;

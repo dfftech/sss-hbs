@@ -1,0 +1,134 @@
+// cache.service.ts
+// The loads go through AppService, the same code the routes use, so the routes and the warm-up fill the cache alike.
+// Startup warm-up of the cache. It runs outside a request, so every call gets its own request context: the tenant
+// header and the service token (role "api") then go to util-ms and migrations-ms through AppHttp.
+// A failing call is logged and skipped; it never stops the other calls or the server.
+import {
+  CORE_TENANT_ID,
+  RequestContext,
+  appLogger,
+  readErrorText,
+  runWithContext,
+  type Database,
+} from "shared-lib-pg";
+import { toUpstreamError } from "../../utils/upstream-error";
+import type { AppService } from "../app/app.service";
+import type { CacheStore, CacheSummary } from "./cache.store";
+
+export class CacheService {
+  private readonly database: Database;
+  private readonly store: CacheStore;
+  private readonly appService: AppService;
+  /** Refresh that is running now; a second call waits for it instead of starting another. */
+  private running: Promise<void> | undefined = undefined;
+
+  constructor(database: Database, store: CacheStore, appService: AppService) {
+    this.database = database;
+    this.appService = appService;
+    this.store = store;
+  }
+
+  /** Clears the cache and loads it again. Returns when the load has finished. */
+  async RefreshService(): Promise<CacheSummary> {
+    if (this.running === undefined) {
+      this.running = this.ClearAndLoad();
+    }
+    try {
+      await this.running;
+    } finally {
+      this.running = undefined;
+    }
+    return this.store.summary();
+  }
+
+  private async ClearAndLoad(): Promise<void> {
+    this.store.clear();
+    await this.WarmUpService();
+  }
+
+  /** What the cache holds now. */
+  StatusService(): CacheSummary {
+    return this.store.summary();
+  }
+
+  /** Loads company details of every tenant, the locale files, the themes and the supported languages into the store. */
+  async WarmUpService(): Promise<void> {
+    const startTime = Date.now();
+    const tenantIds = this.database.tenantIds();
+    if (tenantIds.length === 0) {
+      appLogger.warn("cache: no tenant ids (db.url not set or no tenants), company details are not cached");
+    }
+    await this.RunInTenant(CORE_TENANT_ID, this.LoadLocales.bind(this));
+    await this.RunInTenant(CORE_TENANT_ID, this.LoadTheme.bind(this));
+    await this.RunInTenant(CORE_TENANT_ID, this.LoadSupportLanguages.bind(this));
+    for (const tenantId of tenantIds) {
+      await this.RunInTenant(tenantId, this.LoadCompany.bind(this));
+    }
+    this.store.markLoaded();
+    const duration = Date.now() - startTime;
+    const companyCount = this.store.getCompanyTenantIds().length;
+    appLogger.info("cache: warm-up finished", { tenants: tenantIds.length, companies: companyCount, duration_ms: duration });
+  }
+
+  /** Runs a task inside a request context of the given tenant. */
+  private async RunInTenant(tenantId: string, task: () => Promise<void>): Promise<void> {
+    const requestId = crypto.randomUUID();
+    const fields = { requestId, method: "TASK", path: "cache-warm-up", tenantId };
+    const context = new RequestContext(fields);
+    await runWithContext(context, task);
+  }
+
+  /** content-load?query=locales through the app service, which also fills the cache. */
+  private async LoadLocales(): Promise<void> {
+    const query = { query: "locales" };
+    try {
+      await this.appService.ContentLoadService(query);
+    } catch (error) {
+      this.LogFailure("locales", error);
+    }
+  }
+
+  /** content-load?query=theme through the app service, which also fills the cache. */
+  private async LoadTheme(): Promise<void> {
+    const query = { query: "theme" };
+    try {
+      await this.appService.ContentLoadService(query);
+    } catch (error) {
+      this.LogFailure("theme", error);
+    }
+  }
+
+  /** Supported languages (load/LANG?active=true, public content) through the app service, which also fills the cache. */
+  private async LoadSupportLanguages(): Promise<void> {
+    try {
+      await this.appService.SupportLanguagesService();
+    } catch (error) {
+      this.LogFailure("supportLanguages", error);
+    }
+  }
+
+  /** company-details of the tenant of the context through the app service, which also fills the cache. */
+  private async LoadCompany(): Promise<void> {
+    try {
+      await this.appService.CompanyService();
+    } catch (error) {
+      this.LogFailure("company-details", error);
+    }
+  }
+
+  /** Logs the upstream message of a failed call. */
+  private LogFailure(what: string, error: unknown): void {
+    const failure = toUpstreamError(error);
+    appLogger.error("cache: load failed", { what, error: failure.message });
+  }
+}
+
+/** Starts the warm-up and logs a failure of the whole run (the server keeps running). */
+export async function runWarmUp(service: CacheService): Promise<void> {
+  try {
+    await service.WarmUpService();
+  } catch (error) {
+    const message = readErrorText(error);
+    appLogger.error("cache: warm-up failed", { error: message });
+  }
+}

@@ -1,0 +1,59 @@
+// auth.dto.ts
+// Request schemas of the auth module. Elysia validates every request body against them; the types come from the schemas.
+import { t } from "elysia";
+import type { Static } from "shared-lib-pg";
+
+export class AuthDto {
+  static readonly SigninSchema = t.Object({
+    userid: t.String(),
+    password: t.String(),
+    provider: t.String(),
+  });
+
+  /** Password is optional for provisioned and profile-style sign-ups. */
+  static readonly SignupSchema = t.Object({
+    userid: t.String(),
+    password: t.Optional(t.String()),
+    name: t.Optional(t.String()),
+    persona: t.Optional(t.String()),
+    provider: t.String(),
+    email: t.Optional(t.String()),
+    mobile: t.Optional(t.String()),
+    telCode: t.Optional(t.String()),
+    pic: t.Optional(t.String()),
+    lang: t.Optional(t.Array(t.String())),
+  });
+
+  static readonly SendOtpSchema = t.Object({ userid: t.String() });
+
+  static readonly VerifyOtpSchema = t.Object({
+    otp: t.String(),
+    otpId: t.String(),
+    uid: t.String(),
+    navigate: t.Optional(t.Boolean()),
+  });
+
+  static readonly VerifyAccountSchema = t.Object({
+    userid: t.String(),
+    otpId: t.String(),
+  });
+
+  static readonly ForgotPasswordSchema = t.Object({
+    userid: t.String(),
+    lang: t.Optional(t.String()),
+  });
+
+  static readonly ResetPasswordSchema = t.Object({
+    userid: t.String(),
+    otpId: t.String(),
+    password: t.String(),
+  });
+}
+
+export type SigninRequest = Static<typeof AuthDto.SigninSchema>;
+export type SignupRequest = Static<typeof AuthDto.SignupSchema>;
+export type SendOtpRequest = Static<typeof AuthDto.SendOtpSchema>;
+export type VerifyOtpRequest = Static<typeof AuthDto.VerifyOtpSchema>;
+export type VerifyAccountRequest = Static<typeof AuthDto.VerifyAccountSchema>;
+export type ForgotPasswordRequest = Static<typeof AuthDto.ForgotPasswordSchema>;
+export type ResetPasswordRequest = Static<typeof AuthDto.ResetPasswordSchema>;

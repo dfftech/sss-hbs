@@ -4,6 +4,8 @@ shared-lib-web-mfe,{{app}},README.md,,false,true
 shared-lib-web-mfe,{{app}},index.html,,false,true
 shared-lib-web-mfe,{{app}},package.json,,false,true
 shared-lib-web-mfe,{{app}}/public,env.js,,false,true
+shared-lib-web-mfe,{{app}}/src/app-init,app-init-signals.ts,,false,false
+shared-lib-web-mfe,{{app}}/src/app-init,app-init.service.ts,,false,false
 shared-lib-web-mfe,{{app}}/src,app-forms.tsx,,false,false
 shared-lib-web-mfe,{{app}}/src,config.ts,,false,true
 shared-lib-web-mfe,{{app}}/src,dev.tsx,,false,false

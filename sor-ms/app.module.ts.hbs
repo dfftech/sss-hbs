@@ -1,0 +1,22 @@
+// app.module.ts
+// App module: gateway routes to util-ms and migrations-ms (load, SSS URL, media, content, company, site content).
+// It needs no database, so it takes no constructor argument; the Application creates it with new AppModule().
+import { Elysia, type AnyElysia } from "elysia";
+import type { IModule } from "shared-lib-pg";
+import { AppController } from "./app.controller";
+import { AppService } from "./app.service";
+
+export class AppModule implements IModule {
+  private readonly controller: AppController;
+
+  constructor() {
+    const service = new AppService();
+    this.controller = new AppController(service);
+  }
+
+  register(app: AnyElysia): void {
+    const routes = new Elysia({ name: "app-routes" });
+    this.controller.register(routes);
+    app.use(routes);
+  }
+}

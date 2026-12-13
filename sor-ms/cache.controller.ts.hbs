@@ -1,0 +1,33 @@
+// cache.controller.ts
+// HTTP routes of the cache module. Both routes are open for now; cache-refresh will need the privileged role later.
+import type { Elysia } from "elysia";
+import type { ResponseType } from "shared-lib-pg";
+import type { CacheService } from "./cache.service";
+
+export class CacheController {
+  private readonly service: CacheService;
+
+  constructor(service: CacheService) {
+    this.service = service;
+  }
+
+  /** POST /cache-refresh: clears the cache and loads it again. */
+  async RefreshCache(): Promise<ResponseType> {
+    const data = await this.service.RefreshService();
+    return { status: 200, data };
+  }
+
+  /** GET /cache-status: what the cache holds now. */
+  async StatusCache(): Promise<ResponseType> {
+    const data = this.service.StatusService();
+    return { status: 200, data };
+  }
+
+  /** Adds the routes of the module to the given Elysia instance. */
+  register(app: Elysia): void {
+    const refreshCache = this.RefreshCache.bind(this);
+    const statusCache = this.StatusCache.bind(this);
+    app.post("/cache-refresh", refreshCache);
+    app.get("/cache-status", statusCache);
+  }
+}

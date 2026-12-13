@@ -1,0 +1,101 @@
+// config.ts
+// The one configuration of the service. Only this file reads process.env; the library and the modules read the
+// values through readAppConfig() or the exports below. Environment names keep the {{{base}}}_ prefix of the
+// previous Encore version, so existing deployments keep the same settings.
+import {
+  DEFAULT_LOG_TOPIC,
+  DEFAULT_MASK_KEYS,
+  parseBoolean,
+  parseKafkaSasl,
+  parseList,
+  parseLogLevel,
+  parseNumber,
+  parseText,
+  type AppConfig,
+  type ModuleDefinition,
+} from 'shared-lib-pg';
+import packageJson from "../package.json" with { type: "json" };
+import { AppModule } from "./modules/app/app.module";
+import { CacheModule } from "./modules/cache/cache.module";
+import { AuthModule } from "./modules/auth/auth.module";
+import { HealthModule } from "./modules/health/health.module";
+
+const API_BASE_URL = parseText(process.env.{{{base}}}_API_BASE_URL, "https://api-np.deeptechfoundry.ca/api");
+
+/** Base URLs of the microservices the gateway proxies to. */
+export const MS_URLS = {
+  api: parseText(process.env.{{{base}}}_MS_API_URL, `${API_BASE_URL}/botnbolt-api`),
+  base: parseText(process.env.{{{base}}}_MS_BASE_URL, `${API_BASE_URL}/botnbolt-base`),
+  tms: parseText(process.env.{{{base}}}_MS_TMS_URL, `${API_BASE_URL}/botnbolt-tms`),
+  sor: parseText(process.env.{{{base}}}_MS_SOR_URL, `${API_BASE_URL}/botnbolt-sor`),
+  utils: parseText(process.env.{{{base}}}_MS_UTIL_URL, `${API_BASE_URL}/botnbolt-util`),
+  migrations: parseText(process.env.{{{base}}}_MS_MIGRATION_URL, `${API_BASE_URL}/botnbolt-migration`),
+  events: parseText(process.env.{{{base}}}_MS_EVENTS_URL, `${API_BASE_URL}/botnbolt-events`),
+};
+
+/** Role that gets the full (not public) content from /load/:id. */
+export const PRIVILEGED_ROLE = parseText(process.env.PUBLIC_ROLE, "SYSTEM");
+
+const kafkaUsername = parseText(process.env.{{{base}}}_KAFKA_USERNAME, "admin");
+const kafkaPassword = parseText(process.env.{{{base}}}_KAFKA_PASSWORD, "xxxx");
+const kafkaSasl = parseKafkaSasl(kafkaUsername, kafkaPassword, process.env.{{{base}}}_KAFKA_SASL_MECHANISM);
+
+export const MODULES: ModuleDefinition[] = [
+  { name: "app", module: AppModule },
+  { name: "auth", module: AuthModule },
+  { name: "cache", module: CacheModule },
+  { name: "health", module: HealthModule },
+];
+
+export const appConfig: AppConfig = {
+  baseName: '{{{base}}}',
+  serviceName: '{{{app}}}',
+  version: packageJson.version,
+  server: {
+    port: parseNumber(process.env.PORT, {{{port}}}),
+    hostname: parseText(process.env.{{{base}}}_HOST, '0.0.0.0'),
+    isSignalHandled: true,
+  },
+  db: {
+    url: parseText(process.env.{{{base}}}_DB_URL, ''),
+    poolSize: 10,
+    idleTimeoutMs: 20_000,
+    connectTimeoutMs: 60_000,
+    isTenantEventsEnabled: true,
+  },
+  jwt: {
+    secret: parseText(process.env.{{{base}}}_API_JWT_SECRET, ''),
+    key: parseText(process.env.{{{base}}}_API_JWT_KEY, 'botnbolt_jwt_key'),
+    expiresIn: parseNumber(process.env.{{{base}}}_API_JWT_EXPIRES_IN, 90),
+    maxExpiresIn: 36_000,
+  },
+  log: {
+    level: parseLogLevel(process.env.{{{base}}}_LOG_LEVEL, 'info'),
+    isResponseLogged: parseBoolean(process.env.{{{base}}}_LOG_RESPONSE, false),
+    maskKeys: parseList(process.env.{{{base}}}_LOG_MASK_KEYS, DEFAULT_MASK_KEYS),
+  },
+  kafka: {
+    brokers: parseList(process.env.{{{base}}}_KAFKA_BROKERS, ['192.168.1.2:29094']),
+    clientId: parseText(process.env.{{{base}}}_KAFKA_CLIENT_ID, '{{{app}}}'),
+    isSsl: false,
+    sasl: kafkaSasl,
+    log: {
+      isEnabled: parseBoolean(process.env.{{{base}}}_KAFKA_LOG_SEND, false),
+      topic: parseText(process.env.{{{base}}}_KAFKA_LOG_TOPIC, DEFAULT_LOG_TOPIC),
+      flushMs: 500,
+      batchSize: 200,
+      queueMax: 10_000,
+    },
+  },
+  http: {
+    apiBaseUrl: API_BASE_URL,
+  },
+  cors: {
+    isEnabled: parseBoolean(process.env.{{{base}}}_CORS_ENABLED, true),
+    origins: parseList(process.env.{{{base}}}_CORS_ORIGINS, ['*']),
+    methods: parseList(process.env.{{{base}}}_CORS_METHODS, ['*']),
+    headers: parseList(process.env.{{{base}}}_CORS_HEADERS, ['*']),
+  },
+  modules: MODULES,
+  disabledModules: parseList(process.env.{{{base}}}_MODULES_DISABLED, []),
+};

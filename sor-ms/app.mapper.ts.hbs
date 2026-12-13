@@ -1,0 +1,42 @@
+// app.mapper.ts
+// Pure conversions of the replies of other services into the shapes the gateway returns.
+import { toViewMapper } from "shared-lib-pg";
+
+export class AppMapper {
+  /** Company details reply in the usual envelope: status and the camelCase view as data (the library adds meta). */
+  static CompanyToReply(respData: unknown): unknown {
+    const source = respData as Record<string, unknown>;
+    const view = toViewMapper({ ...(source.data as Record<string, unknown>) });
+    return { status: source.status ?? 200, data: view };
+  }
+
+  /**
+   * Reply of another service as it is cached: status and data only. The library adds meta (request id, time) to
+   * every object reply and keeps an existing meta, so a cached meta would be stale and would be changed in place.
+   */
+  static ToCachedReply(reply: unknown): unknown {
+    const source = reply as Record<string, unknown>;
+    return { status: source.status, data: source.data };
+  }
+
+  /** Shallow copy of a cached reply, so adding meta to the copy leaves the cached object as it is. */
+  static CachedReply(cached: unknown): unknown {
+    const source = cached as Record<string, unknown>;
+    return { ...source };
+  }
+
+  /** The value at the path inside the data of a cached reply, or undefined when the path does not exist. */
+  static FindInReply(reply: unknown, path: string[]): { value: unknown } | undefined {
+    const source = reply as Record<string, unknown>;
+    let node: unknown = source.data;
+    for (const key of path) {
+      const isObject = typeof node === "object" && node !== null && !Array.isArray(node);
+      if (!isObject || !Object.hasOwn(node as object, key)) {
+        return undefined;
+      }
+      node = (node as Record<string, unknown>)[key];
+    }
+    return { value: node };
+  }
+}
+

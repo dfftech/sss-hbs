@@ -1,0 +1,85 @@
+# App module: gateway routes to util-ms and migrations-ms (modules/app)
+# Set @authToken to a valid JWT. Without it the gateway sends its own service token upstream.
+# /load/:id returns the full content only for a token whose roles include PUBLIC_ROLE (default SYSTEM).
+
+# Environment
+//@hosturl = https://api-np.deeptechfoundry.ca/api
+@hosturl = http://localhost:{{{port}}}
+@authToken =
+@Origin = http://localhost:{{{port}}}
+
+### Load a query result by id (privileged token: isPublic=false)
+GET \{{hosturl}}/load/page-home?type=page&active=true
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Load by id without optional query params
+GET \{{hosturl}}/load/page-home
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Load with a non-boolean active value -> 422 INVALID_DATA
+GET \{{hosturl}}/load/page-home?active=maybe
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Signed upload URL for a visualizer file
+GET \{{hosturl}}/sss-url?fileName=photo-1.jpg&type=visualizer&private=false
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Signed upload URL without type -> error envelope { status: "error", error: "Type is missing" }
+GET \{{hosturl}}/sss-url?fileName=photo-1.jpg
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Signed upload URL without fileName -> 422 INVALID_DATA
+GET \{{hosturl}}/sss-url?type=visualizer
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Media file bytes (image, returned as the raw file)
+GET \{{hosturl}}/media-load?query=photo-1.jpg
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Video file
+GET \{{hosturl}}/media-load?query=demo.mp4
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Media without query -> 400 { "status": "error", "error": "query is missing" }
+GET \{{hosturl}}/media-load
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Content tree of all locales
+GET \{{hosturl}}/content-load?query=locales
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### One locale's namespaces
+GET \{{hosturl}}/content-load?query=locales.en-US
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### One namespace file for a locale
+GET \{{hosturl}}/content-load?query=locales.en-US.app
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Branding company settings (camelCase view)
+GET \{{hosturl}}/company-details
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+x-tenant-id: core
+
+### Site content of a type, in English
+GET \{{hosturl}}/site-content-get/home?lang=en
+Authorization: \{{authToken}}
+Origin: \{{Origin}}
+
+### Site content of a type, default language
+GET \{{hosturl}}/site-content-get/home
+Authorization: \{{authToken}}
+Origin: \{{Origin}}

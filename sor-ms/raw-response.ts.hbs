@@ -1,0 +1,18 @@
+// raw-response.ts
+// Responses for routes that stream files or send a plain JSON body. Those replies skip the shared-lib-pg
+// reply envelope (meta), because the body is a file or a body with a fixed shape.
+
+/** Response that streams a Blob (file bytes) with its content type and length. */
+export function toBlobResponse(blob: Blob): Response {
+  const headers: Record<string, string> = {
+    "Content-Type": blob.type || "application/octet-stream",
+    "Content-Length": String(blob.size),
+  };
+  return new Response(blob, { status: 200, headers });
+}
+
+/** JSON response with the given status. */
+export function toJsonResponse(status: number, body: unknown): Response {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  return new Response(JSON.stringify(body), { status, headers });
+}
