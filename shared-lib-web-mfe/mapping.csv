@@ -13,15 +13,6 @@ shared-lib-web-mfe,{{app}}/src,index.css,,false,true
 shared-lib-web-mfe,{{app}}/src,main.tsx,,false,true
 shared-lib-web-mfe,{{app}}/src,mfe-lifecycles.ts,,false,false
 shared-lib-web-mfe,{{app}}/src,mfe-page.tsx,,false,false
-shared-lib-web-mfe,{{app}}/src/modules/forms/components,forms.form.ts,,false,false
-shared-lib-web-mfe,{{app}}/src/modules/forms/components,forms.form.tsx,,false,false
-shared-lib-web-mfe,{{app}}/src/modules/forms,forms.page.tsx,,false,false
-shared-lib-web-mfe,{{app}}/src/modules/forms/hooks,data.ts,,false,false
-shared-lib-web-mfe,{{app}}/src/modules/forms/hooks,service-http.ts,,false,false
-shared-lib-web-mfe,{{app}}/src/modules/forms/hooks,service-load.ts,,false,false
-shared-lib-web-mfe,{{app}}/src/modules/forms/hooks,service.ts,,false,false
-shared-lib-web-mfe,{{app}}/src/modules/forms/hooks,types.ts,,false,false
-shared-lib-web-mfe,{{app}}/src/modules/forms/hooks,validation.ts,,false,false
 shared-lib-web-mfe,{{app}},tsconfig.json,,false,false
 shared-lib-web-mfe,{{app}},vite.config.ts,,false,true
 shared-lib-web-mfe,{{app}},.gitlab-ci.yml,,false,true
