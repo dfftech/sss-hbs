@@ -13,21 +13,17 @@ export const userSearchText = signal<string>(ConstValue.EMPTY);
 export const userDeleteConfirmOpen = signal(false);
 export const userRoleFilter = signal<string>(ConstValue.EMPTY);
 
-/** Opens the "delete user?" confirm dialog. */
 export function openUserDeleteConfirm(): void {
   userDeleteConfirmOpen.value = true;
 }
 
-/** Closes the "delete user?" confirm dialog. */
 export function closeUserDeleteConfirm(): void {
   userDeleteConfirmOpen.value = false;
 }
 
-/** Query parameters of the side popup: ?userId=42&mode=view|edit|add (no redirect, survives a refresh). */
 export const USER_ID_PARAM = "userId";
 export const USER_MODE_PARAM = "mode";
 
-/** Opens the popup that the address bar asks for: ?mode=add, ?userId=42&mode=view or ?userId=42&mode=edit. */
 export function applyScreenAction(): void {
   const params = readQueryParams();
   const id = params[USER_ID_PARAM];
@@ -45,7 +41,6 @@ export function applyScreenAction(): void {
   }
 }
 
-/** Opens or closes the side popup in view, edit or add mode, and keeps ?userId / ?mode in the address bar. */
 export async function editModeUpdate(id?: string, mode?: UserEditMode): Promise<void> {
   if (mode === "add") {
     SelectedUser.value = getDefaultUser();
@@ -73,12 +68,10 @@ export async function editModeUpdate(id?: string, mode?: UserEditMode): Promise<
   setQueryParams({ [USER_ID_PARAM]: undefined, [USER_MODE_PARAM]: undefined });
 }
 
-/** Closes the popup. Usable directly as a click handler. */
 export function closeUserPopup(): void {
   void editModeUpdate(undefined);
 }
 
-/** Confirm button of the delete dialog: deletes the selected user, closes dialog and drawer, reloads the list. */
 export async function handleUserDeleteConfirm(): Promise<void> {
   const userId = userSelectedId.value;
   if (!userId) {

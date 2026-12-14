@@ -1,0 +1,33 @@
+import { navigationModeSignal, type TranslateFunction } from "shared-lib-web";
+import type { HeaderMenuPosition } from "shared-lib-web/layout";
+export const TOP_MENU_POSITION: HeaderMenuPosition = "center";
+export interface TopMenuLinkType {
+  page: string;
+  textKey: string;
+  fallbackText: string;
+}
+const TOP_MENU_LINKS: TopMenuLinkType[] = [
+  { page: "/dashboard", textKey: "topMenu.dashboard", fallbackText: "Dashboard" },
+  { page: "/app-settings", textKey: "topMenu.forms", fallbackText: "Forms" },
+  { page: "/profiles", textKey: "topMenu.profiles", fallbackText: "Profiles" },
+  { page: "/settings", textKey: "topMenu.settings", fallbackText: "Settings" },
+];
+export interface TopMenuItemType {
+  page: string;
+  text: string;
+}
+function readLinkText(t: TranslateFunction, link: TopMenuLinkType): string {
+  const text = t(link.textKey);
+  return text === link.textKey ? link.fallbackText : text;
+}
+export function buildTopMenuItems(t: TranslateFunction): TopMenuItemType[] {
+  const items: TopMenuItemType[] = [];
+  for (const link of TOP_MENU_LINKS) {
+    const text = readLinkText(t, link);
+    items.push({ page: link.page, text: text });
+  }
+  return items;
+}
+export function readIsTopMenuShown(): boolean {
+  return navigationModeSignal.value !== "megamenu";
+}

@@ -15,6 +15,8 @@ shared-lib-web-shell,{{app}}/src/modules/settings,settings.page.ts,,false,false
 shared-lib-web-shell,{{app}}/src/modules/settings,settings.page.tsx,,false,false
 shared-lib-web-shell,{{app}}/src,session.ts,,false,false
 shared-lib-web-shell,{{app}}/src,shell.tsx,,false,false
+shared-lib-web-shell,{{app}}/src,top-menu.ts,,false,false
+shared-lib-web-shell,{{app}}/src,top-menu.tsx,,false,false
 shared-lib-web-shell,{{app}},tsconfig.json,,false,false
 shared-lib-web-shell,{{app}},vite.config.ts,,false,true
 shared-lib-web-shell,{{app}},.gitlab-ci.yml,,false,true

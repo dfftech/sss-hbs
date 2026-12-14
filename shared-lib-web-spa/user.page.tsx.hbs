@@ -17,7 +17,6 @@ import { userDeleteIsLoading } from "./hooks/service-http.ts";
 
 const RUN_ONCE: never[] = [];
 
-/** Drawer heading: view, edit or add. */
 function readDrawerTitleKey(isEditMode: boolean, isNewUser: boolean): string {
   if (!isEditMode) {
     return "user.viewTitle";

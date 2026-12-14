@@ -22,7 +22,6 @@ export function handleUserEditClick(): void {
   void editModeUpdate(userId, "edit");
 }
 
-/** Label / value pairs shown in the view. */
 export function buildUserDetails(user: UserType | null, t: TranslateFunction): UserDetailRow[] {
   if (!user) {
     return [];

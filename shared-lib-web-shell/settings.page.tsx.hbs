@@ -10,7 +10,6 @@ function buildLanguageElements(buttons: LanguageButtonType[]): ReactElement[] {
   return elements;
 }
 
-/** A Light / Dark button with a swatch of its theme's colours (data-theme on the swatch). */
 function ThemeButton(props: ThemeButtonType) {
   const className = props.isActive ? "btn btn-sm btn-primary gap-2" : "btn btn-sm btn-ghost gap-2 border border-base-300";
   return (

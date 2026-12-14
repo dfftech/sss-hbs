@@ -1,6 +1,5 @@
-
 import { signal } from "@preact/signals-react";
-import { isAuthenticatedSignal, readPageFromLocation } from "shared-lib-web";
+import { canAccessPath, isAuthenticatedSignal, navigationLoadingSignal, readPageFromLocation } from "shared-lib-web";
 import {
   addErrorHandler,
   getAppStatus,
@@ -11,41 +10,43 @@ import {
   type LifeCycles,
 } from "single-spa";
 
-/** One entry of env.mfe.js. */
 export interface MfeRoute {
-  id: string; // single-spa name
-  isAuth?: boolean; // true = the auth MFE: shown while nobody is signed in, whatever the address; path = signed-out address
-  path?: string; // page that shows it ("/forms" = ?page=forms); missing = widget, always on
-  url: string; // the MFE build (exports bootstrap / mount / unmount)
-  render: string; // id of the fixed slot in the shell layout
+  id: string;
+  isAuth?: boolean;
+  path?: string;
+  url: string;
+  render: string;
 }
 
 let isStarted = false;
 
-/**
- * The place where page MFEs render (render: "mfe-body"). ONE element for the whole session: when the user switches
- * between AppLayout and AsideLayout, React builds a new layout, and this element (with the MFE inside) just moves
- * into it — the open MFE keeps running instead of disappearing.
- */
 const mfeBodyElement = document.createElement("div");
 mfeBodyElement.id = "mfe-body";
 
-/** ref of the layout's placeholder: moves #mfe-body into it. */
 export function attachMfeBody(placeholder: HTMLDivElement | null): void {
   if (placeholder) {
     placeholder.append(mfeBodyElement);
   }
 }
 
-/** The MFE that could not load (shown by shell.tsx in place of the page), or null. */
 export const mfeErrorSignal = signal<{ id: string; message: string } | null>(null);
 
-/** An MFE failed (most often: its server is not running, so its url can not be fetched). */
 function handleMfeError(error: AppError): void {
   mfeErrorSignal.value = { id: error.appOrParcelName, message: error.message };
 }
 
-/** After every route change: clear the error once that MFE is on screen (it is retried on the next click). */
+export const mountedMfeSignal = signal<string | null>(null);
+
+function isRouteMounted(route: MfeRoute): boolean {
+  return !route.isAuth && getAppStatus(route.id) === "MOUNTED";
+}
+
+function syncMountedMfe(): void {
+  const routes = readMfeRoutes();
+  const mountedRoute = routes.find(isRouteMounted);
+  mountedMfeSignal.value = mountedRoute?.id ?? null;
+}
+
 function clearMfeErrorWhenMounted(): void {
   const mfeError = mfeErrorSignal.peek();
   if (mfeError && getAppStatus(mfeError.id) === "MOUNTED") {
@@ -53,13 +54,11 @@ function clearMfeErrorWhenMounted(): void {
   }
 }
 
-/** The entries of env.mfe.js. */
 export function readMfeRoutes(): MfeRoute[] {
   const windowWithMfe = window as Window & { envMfe?: MfeRoute[] };
   return windowWithMfe.envMfe ?? [];
 }
 
-/** The auth MFE (isAuth: true in env.mfe.js): the login, shown while nobody is signed in. */
 export function findAuthRoute(): MfeRoute | undefined {
   const routes = readMfeRoutes();
   for (const route of routes) {
@@ -70,7 +69,6 @@ export function findAuthRoute(): MfeRoute | undefined {
   return undefined;
 }
 
-/** The page MFE of a page (never the auth MFE: it is only for signed-out users), or undefined. */
 export function findMfeRoute(page: string): MfeRoute | undefined {
   const routes = readMfeRoutes();
   for (const route of routes) {
@@ -81,10 +79,8 @@ export function findMfeRoute(page: string): MfeRoute | undefined {
   return undefined;
 }
 
-/** How often each URL was requested (a failed import is cached by the browser, so a retry needs a new URL). */
 const loadAttempts = new Map<string, number>();
 
-/** single-spa "app": imports the MFE from its URL (on a retry with ?retry=N, e.g. after its server was started). */
 function loadMfe(url: string): Promise<LifeCycles> {
   const attempt = loadAttempts.get(url) ?? 0;
   loadAttempts.set(url, attempt + 1);
@@ -92,12 +88,18 @@ function loadMfe(url: string): Promise<LifeCycles> {
   return import(/* @vite-ignore */ moduleUrl);
 }
 
-/** single-spa "activeWhen" of the auth MFE: while nobody is signed in. */
 function isAuthMfeActive(): boolean {
   return !isAuthenticatedSignal.peek();
 }
 
-/** single-spa "activeWhen": signed in, and the page (/forms) is the MFE's path ("" = always). */
+function canReadMfePage(path: string): boolean {
+  const isMenuLoading = navigationLoadingSignal.peek();
+  if (isMenuLoading) {
+    return false;
+  }
+  return canAccessPath("read", path);
+}
+
 function isMfeActive(path: string, location: Location): boolean {
   if (!isAuthenticatedSignal.peek()) {
     return false;
@@ -106,10 +108,12 @@ function isMfeActive(path: string, location: Location): boolean {
     return true;
   }
   const page = readPageFromLocation(location);
-  return page === path;
+  if (page !== path) {
+    return false;
+  }
+  return canReadMfePage(path);
 }
 
-/** First call: registers every entry and starts single-spa. Later calls: re-check which MFE is active. */
 export function syncMfes(): void {
   if (isStarted) {
     void triggerAppChange();
@@ -118,6 +122,7 @@ export function syncMfes(): void {
   isStarted = true;
   addErrorHandler(handleMfeError);
   window.addEventListener("single-spa:routing-event", clearMfeErrorWhenMounted);
+  window.addEventListener("single-spa:routing-event", syncMountedMfe);
   const routes = readMfeRoutes();
   for (const route of routes) {
     const app = loadMfe.bind(null, route.url);

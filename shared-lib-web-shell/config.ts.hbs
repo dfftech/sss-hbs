@@ -1,30 +1,24 @@
 import { toKebabCase } from "dff-util";
 import { signal } from "@preact/signals-react";
 import {
+  AppHttp,
   readEnvData,
   toAbsoluteUrl,
+  unwrapData,
   type CompanySource,
   type CustomThemesModule,
-  type LocaleBundle,
+  type LangSource,
+  type LocaleModule,
   type MenuSource,
   type UiConfig,
 } from 'shared-lib-web';
 
-/** Key / base name, the same in the shell and every MFE: ORG-THEME, ORG-LANG ... */
 export const APP_NAME_KEY = '{{{base}}}';
 
-
-/** window.env.REACT_APP_{{{base}}}_API_BASE_URL (public/env.js), else "/api" on this site. */
 const envBaseUrl = readEnvData(APP_NAME_KEY, "API_BASE_URL");
 export const API_BASE_URL = toAbsoluteUrl(envBaseUrl ?? "/api");
 
-/** Base URL + prefix of the services: <API_BASE_URL>/<base-name>-<service>. */
 const MS_PREFIX = toKebabCase(APP_NAME_KEY);
-/**
- * Full service URLs: window.env REACT_APP_{{{base}}}_MS_<NAME>_URL (public/env.js), else API_BASE_URL/<base-name>-<service>,
- * so MS_URLS.sor + "/company-details" -> https://<site>/api/org-sor/company-details.
- * From sor: company details, locales and themes (/content-load), branches. From util: the menu (/authorization/<persona>).
- */
 export const MS_URLS = {
   api: readEnvData(APP_NAME_KEY, 'MS_API_URL') || API_BASE_URL + '/' + MS_PREFIX + '-api',
   events: readEnvData(APP_NAME_KEY, 'MS_EVENTS_URL') || API_BASE_URL + '/' + MS_PREFIX + '-events',
@@ -35,23 +29,24 @@ export const MS_URLS = {
   util: readEnvData(APP_NAME_KEY, 'MS_UTIL_URL') || API_BASE_URL + '/' + MS_PREFIX + '-util',
 };
 
-
-/** The menu of the signed-in user (backend reply): null = menu skeleton. */
 export const navSignal = signal<MenuSource | null>(null);
 
-/** The texts per language ({ "en-US": {...} }): the library asks for codes, session.ts loads them. */
-export const localeSignal = signal<LocaleBundle | null>(null);
+export const supportLangSignal = signal<LangSource | null>(null);
 
-/** The theme JSON (sor /content-load?query=theme): light / dark of the company theme by isDark; null until loaded. */
 export const themesSignal = signal<CustomThemesModule | null>(null);
 
-/** The company details (backend reply: appName, companyName, faviconUrl, logoUrl, logoDarkUrl): null until it arrives. */
 export const companySignal = signal<CompanySource | null>(null);
+
+async function loadLocaleLangCode(languageCode: string): Promise<LocaleModule> {
+  const reply = await AppHttp.GetShared(`${MS_URLS.sor}/locale-lang`, { lang: languageCode });
+  return unwrapData(reply) as LocaleModule;
+}
 
 export const shellConfig: UiConfig = {
   appNameKey: APP_NAME_KEY,
-  locale: localeSignal,
+  locale: loadLocaleLangCode,
   companyDetails: companySignal,
+  supportLanguages: supportLangSignal,
   theme: themesSignal,
   homePath: '/dashboard',
   layout: {
@@ -65,11 +60,9 @@ export const shellConfig: UiConfig = {
   http: {
     baseUrl: API_BASE_URL,
     logoutUrl: '/',
-    regenerateUrl: `${MS_URLS.sor}/jwt-regenerate`,     // JwtValid false -> new token (sor reads the cookie, sets the new one); error -> log out
-    signoutUrl: `${MS_URLS.sor}/auth-signout`,           // endSession POSTs here first: the server expires the HttpOnly token cookie
-    // OtpModal: send { userid } / verify { otp, oid, uid }; "Resend code" after resendSeconds.
+    regenerateUrl: `${MS_URLS.sor}/jwt-regenerate`,
+    signoutUrl: `${MS_URLS.sor}/auth-signout`,
     otp: { sendUrl: `${MS_URLS.sor}/otp-send`, verifyUrl: `${MS_URLS.sor}/otp-verify`, resendSeconds: 180 },
-    // AppHttp.Load(id) GETs `${loadUrl}/${id}` (the option lists).
     loadUrl: `${MS_URLS.sor}/load`,
   },
   menuNavigation: navSignal,

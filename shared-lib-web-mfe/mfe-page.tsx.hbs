@@ -1,29 +1,24 @@
-
 import { effect } from "@preact/signals-react";
-import { SharedWebUiProvider, isAsideLayoutSignal, layoutChoiceSignal } from "shared-lib-web";
+import { SkeletonPage, SharedWebUiProvider, isAsideLayoutSignal, layoutChoiceSignal } from "shared-lib-web";
 import { useEffect, useLayoutEffect, type ReactNode } from "react";
 import { startConfigData } from "./app-init/app-init.service.ts";
 import { config } from "./config.ts";
 
 export interface MfePageProps {
-  /** true when single-spa mounted it inside the shell (the shell's <main> gives the padding). */
   isInShell?: boolean;
   children?: ReactNode;
 }
 
 const RUN_ONCE: never[] = [];
 
-/** The shell layout without a header (aside) -> HeadLayout at the very top. */
 function copyLayoutChoice(): void {
   isAsideLayoutSignal.value = layoutChoiceSignal.value === "aside";
 }
 
-/** In the shell: follow its layout choice (the library keeps layoutChoiceSignal in sync). Returns the cleanup. */
 function followShellLayout(): () => void {
   return effect(copyLayoutChoice);
 }
 
-/** Alone there is no shell header: HeadLayout sticks at the very top, as in an AsideLayout. */
 function markNoHeader(): void {
   isAsideLayoutSignal.value = true;
 }
@@ -34,7 +29,7 @@ export function MfePage(props: MfePageProps) {
   useEffect(startConfigData, RUN_ONCE);
   const pageClassName = props.isInShell ? "flex flex-col gap-4" : "flex min-h-screen flex-col gap-4 bg-base-200 p-4 lg:p-6";
   return (
-    <SharedWebUiProvider type="mfe" config={config}>
+    <SharedWebUiProvider type="mfe" config={config} loadingFallback={<SkeletonPage />}>
       <div className={pageClassName}>{props.children}</div>
     </SharedWebUiProvider>
   );

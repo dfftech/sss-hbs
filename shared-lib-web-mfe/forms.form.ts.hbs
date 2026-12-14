@@ -39,10 +39,8 @@ export interface FormsFormModel {
   submitProps: TypeButtonProps;
   verifyEmailProps: TypeButtonProps;
   valuesTitle: string;
-  /** The verified one-time code of the email as JSON ("" = not verified yet). */
   verifiedOtpJson: string;
   verifiedTitle: string;
-  /** The last submitted values as JSON ("" = nothing submitted yet). */
   submittedJson: string;
   onSubmit: FormEventHandler<HTMLFormElement>;
 }
@@ -83,12 +81,10 @@ function buildVerifyEmailProps(t: TranslateFunction): TypeButtonProps {
   return { action: "secondary", isOutline: true, size: "sm", icon: "ShieldCheck", label: t("ui.otpVerify"), onPress: contactEmailVerify };
 }
 
-/** The submitted values as readable JSON ("" when nothing was submitted). */
 function readSubmittedJson(values: ContactType | null): string {
   return values ? JSON.stringify(values, null, 2) : "";
 }
 
-/** The verified OTP result as readable JSON ("" when not verified). */
 function readVerifiedOtpJson(result: OtpVerifiedResult | null): string {
   return result ? JSON.stringify(result, null, 2) : "";
 }

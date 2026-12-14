@@ -13,7 +13,6 @@ export const userSaveIsLoading = signal(false);
 export const userByIdIsLoading = signal(false);
 export const userDeleteIsLoading = signal(false);
 
-/** Rows shown in the list. */
 export const userRows = signal<UserType[]>([]);
 
 function waitForFakeNetwork(resolve: () => void): void {
@@ -51,7 +50,6 @@ export async function userByIdCall(userId: string): Promise<UserType | undefined
   }
 }
 
-/** Adds a new user (empty id) or updates an existing one. Returns the saved user. */
 export async function userSaveCall(params: UserType): Promise<UserType> {
   try {
     userSaveIsLoading.value = true;
@@ -80,7 +78,6 @@ export async function userSaveCall(params: UserType): Promise<UserType> {
   }
 }
 
-/** Removes a user. */
 export async function userDeleteCall(userId: string): Promise<void> {
   try {
     userDeleteIsLoading.value = true;

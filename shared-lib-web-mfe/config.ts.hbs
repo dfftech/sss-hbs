@@ -1,26 +1,13 @@
-
 import { toKebabCase } from "dff-util";
-import { readEnvData, toAbsoluteUrl, type UiConfig } from 'shared-lib-web';
-import { companySignal, localeSignal, themesSignal } from './app-init/app-init-signals.ts';
+import { AppHttp, readEnvData, toAbsoluteUrl, unwrapData, type LocaleModule, type UiConfig } from 'shared-lib-web';
+import { companySignal, supportLangSignal, themesSignal } from './app-init/app-init-signals.ts';
 
-/** Key / base name, the same in the shell and every MFE: ORG-THEME, ORG-LANG ... */
 export const APP_NAME_KEY = '{{{base}}}';
 
-
-/**
- * window.env.REACT_APP_{{{base}}}_API_BASE_URL, else "/api" on the page's site. Inside the shell: the shell's env.js (the
- * shell's backend); alone (npm run dev): this MFE's public/env.js.
- */
 const envBaseUrl = readEnvData(APP_NAME_KEY, "API_BASE_URL");
 const API_BASE_URL = toAbsoluteUrl(envBaseUrl ?? "/api");
 
-/** Base URL + prefix of the services: <API_BASE_URL>/<base-name>-<service>. */
 const MS_PREFIX = toKebabCase(APP_NAME_KEY);
-/**
- * Full service URLs: window.env REACT_APP_{{{base}}}_MS_<NAME>_URL (public/env.js), else API_BASE_URL/<base-name>-<service>,
- * so MS_URLS.sor + "/company-details" -> https://<site>/api/org-sor/company-details.
- * From sor: company details, locales and themes (/content-load), branches. From util: the menu (/authorization/<persona>).
- */
 export const MS_URLS = {
   api: readEnvData(APP_NAME_KEY, 'MS_API_URL') || API_BASE_URL + '/' + MS_PREFIX + '-api',
   events: readEnvData(APP_NAME_KEY, 'MS_EVENTS_URL') || API_BASE_URL + '/' + MS_PREFIX + '-events',
@@ -31,19 +18,23 @@ export const MS_URLS = {
   util: readEnvData(APP_NAME_KEY, 'MS_UTIL_URL') || API_BASE_URL + '/' + MS_PREFIX + '-util',
 };
 
+async function loadLocaleLangCode(languageCode: string): Promise<LocaleModule> {
+  const reply = await AppHttp.GetShared(`${MS_URLS.sor}/locale-lang`, { lang: languageCode });
+  return unwrapData(reply) as LocaleModule;
+}
+
 export const config: UiConfig = {
   appNameKey: APP_NAME_KEY,
-  locale: localeSignal,
+  locale: loadLocaleLangCode,
   theme: themesSignal,
   companyDetails: companySignal,
+  supportLanguages: supportLangSignal,
   layout: { showMenu: false, showScrollToTop: true, toastPosition: "top-end", pageMode: "path" },
   http: {
     baseUrl: API_BASE_URL,
-    regenerateUrl: `${MS_URLS.sor}/jwt-regenerate`,     // JwtValid false -> new token (sor reads the cookie, sets the new one); error -> log out
-    signoutUrl: `${MS_URLS.sor}/auth-signout`,           // endSession POSTs here first: the server expires the HttpOnly token cookie
-    // OtpModal: send { userid } / verify { otp, oid, uid }; "Resend code" after resendSeconds.
+    regenerateUrl: `${MS_URLS.sor}/jwt-regenerate`,
+    signoutUrl: `${MS_URLS.sor}/auth-signout`,
     otp: { sendUrl: `${MS_URLS.sor}/otp-send`, verifyUrl: `${MS_URLS.sor}/otp-verify`, resendSeconds: 180 },
-    // AppHttp.Load(id) GETs `${loadUrl}/${id}` (the option lists).
     loadUrl: `${MS_URLS.sor}/load`,
   },
 };

@@ -2,7 +2,6 @@ import { createMfeLifecycles } from "./mfe-lifecycles.ts";
 import { FormsMfe } from "./app-forms.tsx";
 import "./index.css";
 
-/** Build: {{{app}}}.css sits next to {{{app}}}.js. Dev server: Vite adds the CSS itself ("" = no <link>). */
 const moduleUrl = import.meta.url;
 const cssLocation = new URL("{{{app}}}.css", moduleUrl);
 const cssUrl = import.meta.env.DEV ? "" : cssLocation.href;

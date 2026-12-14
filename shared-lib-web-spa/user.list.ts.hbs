@@ -102,7 +102,6 @@ export function handleUserRowClick(user: UserType): void {
   void editModeUpdate(userId);
 }
 
-/** Keeps the users whose name or email contains the search text and whose role matches the filter. */
 export function filterUsers(users: UserType[], searchText: string, roleFilter: string): UserType[] {
   const lowerSearchText = searchText.toLowerCase();
   const matchingUsers: UserType[] = [];
@@ -159,7 +158,7 @@ export function useUserList(): UserListModel {
       data: visibleUsers,
       columns,
       getRowId: readUserRowId,
-      layout: 'table',
+      layout: 'rows',
       rendering: 'client',
       height: 'auto',
       loading: userListIsLoading.value,

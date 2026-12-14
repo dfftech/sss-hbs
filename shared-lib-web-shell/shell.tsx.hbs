@@ -1,26 +1,33 @@
-
 import { useSignals } from "@preact/signals-react/runtime";
 import {
   ComingSoon,
+  PermissionDenied,
   SharedWebUiProvider,
+  SkeletonAuthForm,
+  SkeletonPage,
+  SkeletonShell,
   UserMenu,
   authUserSignal,
   isAuthenticatedSignal,
   isDesktopSidebarSignal,
   useCurrentPage,
   layoutChoiceSignal,
+  navigationLoadingSignal,
+  screenAccessSignal,
 } from "shared-lib-web";
 import { AppLayout, AsideLayout } from "shared-lib-web/layout";
 import { useEffect, type ComponentType, type ReactElement } from "react";
 import { shellConfig } from "./config.ts";
-import { attachMfeBody, findAuthRoute, findMfeRoute, mfeErrorSignal, syncMfes, type MfeRoute } from "./mfe.ts";
+import { attachMfeBody, findAuthRoute, findMfeRoute, mfeErrorSignal, mountedMfeSignal, syncMfes, type MfeRoute } from "./mfe.ts";
 import { signOut, startAppInit } from "./session.ts";
+import { readIsTopMenuShown, TOP_MENU_POSITION } from "./top-menu.ts";
+import { TopMenu } from "./top-menu.tsx";
 import { DashboardPage } from "./modules/dashboard/dashboard.page.tsx";
 import { SettingsPage } from "./modules/settings/settings.page.tsx";
 
 const RUN_ONCE: never[] = [];
+const topMenu = <TopMenu />;
 
-/** The error box of an MFE that could not load (its server is not running, or the url in env.mfe.js is wrong). */
 function MfeLoadError(props: { route: MfeRoute }) {
   return (
     <div role="alert" className="alert alert-error m-4 flex-col items-start">
@@ -30,8 +37,6 @@ function MfeLoadError(props: { route: MfeRoute }) {
   );
 }
 
-
-/** Signed out: the whole screen is the auth MFE (it renders its own AuthLayout + login form). */
 function SignedOutShell() {
   useSignals();
   const authRoute = findAuthRoute();
@@ -41,35 +46,29 @@ function SignedOutShell() {
     <>
       {authRoute ? null : <p className="alert alert-warning m-4">No auth MFE in env.mfe.js (an entry with isAuth: true).</p>}
       {showError && authRoute ? <MfeLoadError route={authRoute} /> : null}
-      {/* The auth MFE (render: "mfe-body") mounts here while nobody is signed in. */}
       <div ref={attachMfeBody} />
     </>
   );
 }
 
-
-/**
- * Pages the shell renders itself, by path (the menu hrefs). Everything else is an MFE of env.mfe.js, or ComingSoon.
- * Register a new shell page here: { "/reports": ReportsPage }.
- */
 const SHELL_PAGES: Record<string, ComponentType> = {
   "/dashboard": DashboardPage,
   "/settings": SettingsPage,
 };
 
-/** The shell page of a path: its component, or ComingSoon when the shell has none. */
 function renderShellPage(page: string): ReactElement {
   const ShellPage = SHELL_PAGES[page];
   return ShellPage ? <ShellPage /> : <ComingSoon />;
 }
 
-
 function Shell() {
   useSignals();
   const page = useCurrentPage();
   const isSignedIn = isAuthenticatedSignal.value;
-  const signedInState = [isSignedIn];
-  useEffect(syncMfes, signedInState);
+  const isMenuLoading = navigationLoadingSignal.value;
+  const canReadPage = screenAccessSignal.value.read;
+  const mfeState = [isSignedIn, isMenuLoading, canReadPage];
+  useEffect(syncMfes, mfeState);
   if (!isSignedIn) {
     return <SignedOutShell />;
   }
@@ -83,33 +82,38 @@ function Shell() {
     </div>
   );
   const sidebarUser = <UserMenu isInSidebar name={email} email={email} avatarUrl="/avatar.svg" onLogout={signOut} />;
+  const isMfeDenied = Boolean(mfeRoute) && !isMenuLoading && !canReadPage;
   const mfeError = mfeErrorSignal.value;
-  const showMfeError = Boolean(mfeRoute) && mfeError?.id === mfeRoute?.id;
+  const showMfeError = Boolean(mfeRoute) && !isMfeDenied && mfeError?.id === mfeRoute?.id;
+  const isMfeLoading = Boolean(mfeRoute) && !showMfeError && !isMfeDenied && mountedMfeSignal.value !== mfeRoute?.id;
 
   const pageContent = (
     <>
       {mfeRoute ? null : shellPage}
+      {isMfeDenied ? <PermissionDenied /> : null}
       {showMfeError && mfeRoute ? <MfeLoadError route={mfeRoute} /> : null}
-      {/* Every page MFE of env.mfe.js (render: "mfe-body") mounts here, one at a time. */}
+      {isMfeLoading ? <SkeletonPage /> : null}
       <div ref={attachMfeBody} />
     </>
   );
 
+  const headerMenu = readIsTopMenuShown() ? topMenu : undefined;
   if (layoutChoiceSignal.value === "aside") {
     return <AsideLayout sidebarUser={sidebarUser}>{pageContent}</AsideLayout>;
   }
   return (
-    <AppLayout headerEnd={headerEnd} sidebarUser={sidebarUser}>
+    <AppLayout headerEnd={headerEnd} headerMenu={headerMenu} headerMenuPosition={TOP_MENU_POSITION} sidebarUser={sidebarUser}>
       {pageContent}
     </AppLayout>
   );
 }
 
-/** The provider around the shell (type "shell": pages are paths; languages and menu are signals, see config.ts / session.ts). */
 export function Root() {
+  useSignals();
+  const startFallback = isAuthenticatedSignal.value ? <SkeletonShell /> : <SkeletonAuthForm />;
   useEffect(startAppInit, RUN_ONCE);
   return (
-    <SharedWebUiProvider type="shell" config={shellConfig}>
+    <SharedWebUiProvider type="shell" config={shellConfig} loadingFallback={startFallback}>
       <Shell />
     </SharedWebUiProvider>
   );

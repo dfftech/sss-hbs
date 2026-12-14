@@ -2,7 +2,6 @@ import { ArticleLayout, ContentLayout, TypeButton, TypeIcon, type Theme, type Th
 import type { ReactElement } from "react";
 import { handleSettingsMenuClick, handleSettingsNavigationClick, handleSettingsThemeClick, useSettings } from "./settings.page.ts";
 
-/** Light / Dark button, with the colours of its theme (company pair, else DaisyUI). */
 function buildThemeButton(mode: ThemeMode, label: string, previewTheme: Theme, activeMode: ThemeMode): ReactElement {
   const isActive = mode === activeMode;
   return (
@@ -54,7 +53,6 @@ export function SettingsPage() {
         <p className="mt-1 opacity-70">{currentText}</p>
       </ArticleLayout>
       <ContentLayout className="mt-4 space-y-6">
-        {/* No menu items yet: no sidebar / mega menu choice. */}
         {hasMenu ? (
           <div>
             <h3 className="mb-2 font-semibold">{navigationTitle}</h3>

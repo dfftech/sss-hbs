@@ -12,20 +12,15 @@ function readSessionEmail(): string {
   return user?.email ?? ConstValue.EMPTY;
 }
 
-/** Email of the signed-in user, or "". */
 export const sessionEmail = computed(readSessionEmail);
 
-/** true when signed in. */
 export const isLoggedIn = isAuthenticatedSignal;
 
-
-/** Fake login: any email works. A real app signs in with the login API (the server sets the token cookie). */
 export function startSession(email: string, remember: boolean): void {
   const user = { id: email, email: email, persona: "admin", roles: ["ADMIN_ADMIN"] };
   startSharedSession(user, remember);
 }
 
-/** Log out. */
 export function endSession(): void {
   endSharedSession();
 }
