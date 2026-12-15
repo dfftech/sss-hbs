@@ -25,3 +25,16 @@ VALUES (
   '52e4303a760eb30aa9a2a5feaad240e6'
 )
 ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO profile_hashes (id, created_at, created_by, updated_at, updated_by, provider, hash_data, hash_salt)
+VALUES (
+  'ORG_ADMIN',
+  now(),
+  'System',
+  now(),
+  'System',
+  'password',
+  'bb489d2cd0cbeb65d8b643408396a2ab',
+  '52e4303a760eb30aa9a2a5feaad240e6'
+)
+ON CONFLICT (id) DO NOTHING;

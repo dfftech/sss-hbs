@@ -41,6 +41,30 @@ INSERT INTO profiles (
   'Admin',
   '{"en-US":"Admin"}'::jsonb,
   '-',
+  'branch@admin.com',
+  '0000000000',
+  '91',
+  'admin',
+  TRUE,
+  FALSE,
+  '{ADMIN_ADMIN,ORG_ADMIN}'
+)
+ON CONFLICT (id) DO NOTHING;
+
+
+INSERT INTO profiles (
+  id, created_at, created_by, updated_at, updated_by, active, name, name_lang,
+  pic, email, mobile, tel_code, persona, is_email_verified, is_mobile_verified, roles
+) VALUES (
+  'ORG_ADMIN',
+  now(),
+  'System',
+  now(),
+  'System',
+  TRUE,
+  'Admin',
+  '{"en-US":"Admin"}'::jsonb,
+  '-',
   'org@admin.com',
   '0000000000',
   '91',
@@ -50,3 +74,4 @@ INSERT INTO profiles (
   '{ADMIN_ADMIN,ORG_ADMIN}'
 )
 ON CONFLICT (id) DO NOTHING;
+

@@ -37,7 +37,16 @@ ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO query_loads (id, query, params, use_cache, is_public, created_by, created_at, updated_by, updated_at)
 VALUES (
-  'DEALER_ROLES',
+  'EDITOR_ROLES',
+  'SELECT id AS key, name AS label, (NOT active) AS disabled, name_lang AS lang, persona FROM menu_roles WHERE persona = ''admin'' ORDER BY name',
+  '{}'::jsonb,
+  TRUE, FALSE, 'System', now(), 'System', now()
+)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO query_loads (id, query, params, use_cache, is_public, created_by, created_at, updated_by, updated_at)
+VALUES (
+  'VIEWER_ROLES',
   'SELECT id AS key, name AS label, (NOT active) AS disabled, name_lang AS lang, persona FROM menu_roles WHERE persona = ''admin'' ORDER BY name',
   '{}'::jsonb,
   TRUE, FALSE, 'System', now(), 'System', now()

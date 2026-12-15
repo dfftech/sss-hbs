@@ -24,8 +24,13 @@ VALUES ('persona_admin', 'persona', 'admin', TRUE, 'Admin', '{"en-US":"Admin"}':
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO app_constants (id, type, code, active, name, data)
-VALUES ('persona_user', 'persona', 'user', TRUE, 'User', '{"en-US":"User"}'::jsonb)
+VALUES ('persona_editor', 'persona', 'editor', TRUE, 'User', '{"en-US":"Editor"}'::jsonb)
 ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO app_constants (id, type, code, active, name, data)
+VALUES ('persona_viewer', 'persona', 'viewer', TRUE, 'User', '{"en-US":"Viewer"}'::jsonb)
+ON CONFLICT (id) DO NOTHING;
+
 
 INSERT INTO app_constants (id, type, code, active, name, data)
 VALUES ('persona_org', 'persona', 'org', TRUE, 'Org', '{"en-US":"Org"}'::jsonb)

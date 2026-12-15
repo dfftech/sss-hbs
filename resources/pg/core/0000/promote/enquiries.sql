@@ -1,15 +1,18 @@
 CREATE TABLE IF NOT EXISTS enquiries (
-  id          varchar(255) PRIMARY KEY,
-  active      boolean      NOT NULL DEFAULT true,
-  email       varchar(255) NOT NULL,
-  name        varchar(255) NOT NULL,
-  phone       varchar(50),
-  summary     text,
-  file_url    text,
-  data        jsonb,
-  type  varchar(255) NOT NULL DEFAULT 'contact-us',
-  created_by  varchar(255) NOT NULL DEFAULT 'System',
-  updated_by  varchar(255) NOT NULL DEFAULT 'System',
-  created_at  timestamptz  NOT NULL DEFAULT now(),
-  updated_at  timestamptz  NOT NULL DEFAULT now()
+  id VARCHAR(255) NOT NULL,
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  email VARCHAR(255) NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  phone VARCHAR(50),
+  summary TEXT,
+  type TEXT DEFAULT 'contact_us',
+  file_url TEXT,
+  data JSONB,
+  created_by VARCHAR(255) NOT NULL DEFAULT 'System',
+  updated_by VARCHAR(255) NOT NULL DEFAULT 'System',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT enquiries_pkey PRIMARY KEY (id)
 );
+
+CREATE INDEX IF NOT EXISTS enquiries_type_active_idx ON enquiries (type, active);

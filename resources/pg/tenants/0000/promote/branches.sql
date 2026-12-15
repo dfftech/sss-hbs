@@ -22,11 +22,11 @@ INSERT INTO branches (
   id, name, legal_name, country_code, contact_number, contact_email, contact_person, active, created_at, updated_at, created_by, updated_by, status
 ) VALUES (
   'HEAD_OFFICE',
-  'Dealer HQ',
-  'Dealer HQ',
+  'Branch HQ',
+  'Branch HQ',
   'US',
   '1234567890',
-  'dealer@admin.com',
+  'branch@admin.com',
   'Admin',
   TRUE,
   now(),
