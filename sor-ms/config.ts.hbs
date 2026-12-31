@@ -24,13 +24,13 @@ const API_BASE_URL = parseText(process.env.{{{base}}}_API_BASE_URL, "https://api
 
 /** Base URLs of the microservices the gateway proxies to. */
 export const MS_URLS = {
-  api: parseText(process.env.{{{base}}}_MS_API_URL, `${API_BASE_URL}/botnbolt-api`),
-  base: parseText(process.env.{{{base}}}_MS_BASE_URL, `${API_BASE_URL}/botnbolt-base`),
-  tms: parseText(process.env.{{{base}}}_MS_TMS_URL, `${API_BASE_URL}/botnbolt-tms`),
-  sor: parseText(process.env.{{{base}}}_MS_SOR_URL, `${API_BASE_URL}/botnbolt-sor`),
-  utils: parseText(process.env.{{{base}}}_MS_UTIL_URL, `${API_BASE_URL}/botnbolt-util`),
-  migrations: parseText(process.env.{{{base}}}_MS_MIGRATION_URL, `${API_BASE_URL}/botnbolt-migration`),
-  events: parseText(process.env.{{{base}}}_MS_EVENTS_URL, `${API_BASE_URL}/botnbolt-events`),
+  ai: env('MS_AI_URL') || MS_BASE_URL + '/' + MS_PREFIX + '-ai',
+  api: env('MS_API_URL') || MS_BASE_URL + '/' + MS_PREFIX + '-api',
+  events: env('MS_EVENTS_URL') || MS_BASE_URL + '/' + MS_PREFIX + '-events',
+  reports: env('MS_REPORTS_URL') || MS_BASE_URL + '/' + MS_PREFIX + '-reports',
+  sor: env('MS_SOR_URL') || MS_BASE_URL + '/' + MS_PREFIX + '-sor',
+  tms: env('MS_TMS_URL') || MS_BASE_URL + '/' + MS_PREFIX + '-tms',
+  util: env('MS_UTIL_URL') || MS_BASE_URL + '/' + MS_PREFIX + '-util',
 };
 
 /** Role that gets the full (not public) content from /load/:id. */
