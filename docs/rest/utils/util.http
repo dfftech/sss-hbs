@@ -15,6 +15,6 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Company Details (branding_company data + tenant + active locales)
 GET {{hosturl}}/company-details
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}

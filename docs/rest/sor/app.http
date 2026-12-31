@@ -17,13 +17,13 @@ Origin: {{$dotenv ORIGIN}}
 # Proxies to util-ms /query-load/:id. SOR sets isPublic from the caller's roles.
 GET {{hosturl}}/load/LANG?active=true
 x-tenant-id: {{xTenantId}}
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 
 ### 2. Load Query with type
 GET {{hosturl}}/load/CONSTANT_PUBLIC?type=persona&active=true
 x-tenant-id: {{xTenantId}}
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 
 ### 3. Sss Url Public
@@ -31,13 +31,13 @@ Origin: {{Origin}}
 # never talks to util-ms or S3 directly. Prefer this for large files (PDF plans).
 GET {{hosturl}}/sss-url?fileName=JetBrainMonoFont.png&type=visualizer&private=false
 x-tenant-id: {{xTenantId}}
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 
 ### 4. Sss Url Private
 GET {{hosturl}}/sss-url?fileName=jwt.png&type=Profile%20Photos&private=true
 x-tenant-id: {{xTenantId}}
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 
 ### 5. Sss Upload (small files)
@@ -46,7 +46,7 @@ Origin: {{Origin}}
 # Large PDFs hit gateway content-too-large — use GET /sss-url + FE upload instead.
 POST {{hosturl}}/sss-upload
 x-tenant-id: {{xTenantId}}
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 Content-Type: application/json
 
@@ -63,7 +63,7 @@ Content-Type: application/json
 # Do not send Authorization or Content-Type — the signature only includes host.
 # This URL expires in 300s; paste a fresh data.upload if you get 403.
 PUT {{uploadUrl}}
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 

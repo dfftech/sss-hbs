@@ -15,6 +15,6 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Authorization (id is the persona, roles is a comma separated list)
 GET {{hosturl}}/authorization/admin?roles=ADMIN_ADMIN,SUPER_ADMIN
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}

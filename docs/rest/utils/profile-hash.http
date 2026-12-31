@@ -15,7 +15,7 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Profile Hash Save
 POST {{hosturl}}/profile-hash-save
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -28,7 +28,7 @@ Content-Type: application/json
 
 ### 2. Profile Hash Search
 POST {{hosturl}}/profile-hash-search
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -41,6 +41,6 @@ Content-Type: application/json
 
 ### 3. Profile Hash Entity
 GET {{hosturl}}/profile-hash-entity/SUPER_ADMIN
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}

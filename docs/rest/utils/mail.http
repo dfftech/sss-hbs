@@ -15,7 +15,7 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Mail Send OTP
 POST {{hosturl}}/mail-send
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -32,7 +32,7 @@ Content-Type: application/json
 
 ### 2. Mail Send Reset Password Success
 POST {{hosturl}}/mail-send
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -57,7 +57,7 @@ Content-Type: application/json
 
 ###
 POST {{hosturl}}/mail-send
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json

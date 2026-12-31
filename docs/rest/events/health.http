@@ -15,7 +15,7 @@ Origin: {{$dotenv ORIGIN}}
 
 ####
 GET {{hosturl}}/health/local
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 

@@ -15,7 +15,7 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Menu Link Save
 POST {{hosturl}}/menu-link-save
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -33,7 +33,7 @@ Content-Type: application/json
 
 ### 2. Menu Link Save (absolute URL href)
 POST {{hosturl}}/menu-link-save
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -51,13 +51,13 @@ Content-Type: application/json
 
 ### 3. Menu Link Entity
 GET {{hosturl}}/menu-link-entity/DASHBOARD
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 
 ### 4. Menu Link Search
 POST {{hosturl}}/menu-link-search
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -75,7 +75,7 @@ Content-Type: application/json
 
 ### 5. Menu Link Delete
 DELETE {{hosturl}}/menu-link-delete
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json

@@ -15,7 +15,7 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Menu Role Save
 POST {{hosturl}}/menu-role-save
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -29,13 +29,13 @@ Content-Type: application/json
 
 ### 2. Menu Role Entity
 GET {{hosturl}}/menu-role-entity/ADMIN
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 
 ### 3. Menu Role Search
 POST {{hosturl}}/menu-role-search
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -52,7 +52,7 @@ Content-Type: application/json
 
 ### 4. Menu Role Delete
 DELETE {{hosturl}}/menu-role-delete
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json

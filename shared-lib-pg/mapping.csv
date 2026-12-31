@@ -5,8 +5,6 @@ shared-lib-pg,{{app}}/src,main.ts,,false,false
 shared-lib-pg,{{app}}/src/modules/health,health.controller.ts,,false,false
 shared-lib-pg,{{app}}/src/modules/health,health.module.ts,,false,false
 shared-lib-pg,{{app}}/src/modules/health,health.service.ts,,false,false
-shared-lib-pg,{{app}}/sql,0000-core.sql,,false,false
-shared-lib-pg,{{app}}/sql,0001-tenants.sql,,false,false
 shared-lib-pg,{{app}}/docs/rest,health.rest,,false,true
 shared-lib-pg,{{app}},.env.example,,false,true
 shared-lib-pg,{{app}},CODING_RULES.md,,false,false

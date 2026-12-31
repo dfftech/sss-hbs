@@ -15,20 +15,20 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Resync Migration Repo
 GET {{hosturl}}/migration/resync
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 
 ### 2. Get Migration Catalog
 GET {{hosturl}}/migration/catalog
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 
 
 ### 3. Execute Core Promote - Specific Version
 POST {{hosturl}}/migration/execute
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json

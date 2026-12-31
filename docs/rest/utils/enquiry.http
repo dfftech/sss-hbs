@@ -15,7 +15,7 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Enquiry Save
 POST {{hosturl}}/enquiry-save
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -34,7 +34,7 @@ Content-Type: application/json
 
 ### 2. Enquiry Search
 POST {{hosturl}}/enquiry-search
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -48,12 +48,12 @@ Content-Type: application/json
 
 ### 3. Enquiry Entity
 GET {{hosturl}}/enquiry-entity/SUPPORT
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 
 ### 4. Enquiry Get
 GET {{hosturl}}/enquiry-get
-Authorization: Bearer {{Token}}
+Cookie: token={{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
