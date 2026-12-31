@@ -10,7 +10,7 @@ stages:
 variables:
   CD_PROJECT_ID: "{{to_kebab_case tenant}}-{{to_kebab_case module}}/{{to_kebab_case module}}-cd"
   CD_BRANCH: "main"
-  CD_PATH: "dev"
+  CD_PATH: "develop"
   CD_FILE_NAME: "{{to_kebab_case module}}-{{to_kebab_case name}}-{{to_kebab_case type}}.deploy.yaml"
   KANIKO_CACHE_REPO: "${CI_REGISTRY_IMAGE}/kaniko-cache"
   KANIKO_EXECUTOR_VERSION: "v1.23.2"
