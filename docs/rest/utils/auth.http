@@ -15,22 +15,22 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Signin
 POST {{hosturl}}/auth-signin
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
-  "userid": "admin@admin.com",
-  "password": "U3dhbjEyMzQ=",
+  "userid": "super@admin.com",
+  "password": "YWRtaW4=",
   "provider": "password"
 }
 
 ### 2. Signup
 POST {{hosturl}}/auth-signup
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -44,9 +44,9 @@ Content-Type: application/json
 
 ### 3. Send OTP
 POST {{hosturl}}/auth-send-otp
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -56,9 +56,9 @@ Content-Type: application/json
 
 ### 4. Verify OTP
 POST {{hosturl}}/auth-verify-otp
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -70,34 +70,34 @@ Content-Type: application/json
 
 ### 5. Forgot Password
 POST {{hosturl}}/auth-forgot-password
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
-  "userid": "admin@admin.com",
+  "userid": "super@admin.com",
   "lang": "en-US"
 }
 
 ### 6. Reset Password
 POST {{hosturl}}/auth-reset-password
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
-  "userid": "admin@admin.com",
+  "userid": "super@admin.com",
   "otpId": "OTP_ID",
-  "password": "U3dhbjEyMzQ="
+  "password": "YWRtaW4="
 }
 
 ### 7. Verify Account
 POST {{hosturl}}/auth-verify-account
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -107,9 +107,9 @@ Content-Type: application/json
 
 ### 8. Google Signin
 POST {{hosturl}}/auth-google-signin
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {

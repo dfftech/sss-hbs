@@ -15,8 +15,8 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. App Constant Save
 POST {{hosturl}}/app-constant-save
-Origin: {{Origin}}
 Authorization: Bearer {{Token}}
+Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
@@ -30,15 +30,15 @@ Content-Type: application/json
 
 ### 2. App Constant Entity
 GET {{hosturl}}/app-constant-entity/persona_admin
-Origin: {{Origin}}
 Authorization: Bearer {{Token}}
+Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 
 ### 3. App Constant Search
 POST {{hosturl}}/app-constant-search
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -50,6 +50,6 @@ Content-Type: application/json
 
 ### 4. App Constant By Type
 GET {{hosturl}}/app-constant-type/persona
-Origin: {{Origin}}
 Authorization: Bearer {{Token}}
+Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}

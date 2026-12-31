@@ -15,9 +15,10 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Menu Group Save
 POST {{hosturl}}/menu-group-save
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
 Content-Type: application/json
 
 {
@@ -31,15 +32,16 @@ Content-Type: application/json
 
 ### 2. Menu Group Entity
 GET {{hosturl}}/menu-group-entity/ADMINISTRATOR
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 
 ### 3. Menu Group Search
 POST {{hosturl}}/menu-group-search
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+referer: http://localhost:4000/
 Content-Type: application/json
 
 {
@@ -54,9 +56,9 @@ Content-Type: application/json
 
 ### 4. Menu Group Delete
 DELETE {{hosturl}}/menu-group-delete
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {

@@ -15,9 +15,9 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Mail Send OTP
 POST {{hosturl}}/mail-send
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -32,9 +32,9 @@ Content-Type: application/json
 
 ### 2. Mail Send Reset Password Success
 POST {{hosturl}}/mail-send
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -45,7 +45,7 @@ Content-Type: application/json
     "messageAbove": "Your password was reset successfully.",
     "messageBelow": "If you did not change your password, contact support immediately."
   },
-  "to": "admin@example.com",
+  "to": "noreply@dfftech.com",
   "attachments": [
     {
       "path": "https://www.w3.org/Icons/w3c_home.png",
@@ -54,11 +54,12 @@ Content-Type: application/json
   ]
 }
 
+
 ###
 POST {{hosturl}}/mail-send
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {

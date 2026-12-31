@@ -15,9 +15,9 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. App Setting Save Branding
 POST {{hosturl}}/app-setting-save
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -39,15 +39,15 @@ Content-Type: application/json
 
 ### 2. App Setting Entity Branding
 GET {{hosturl}}/app-setting-entity/branding_company
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 
 ### 3. App Setting Search
-POST {{hosturl}}/app-settings-search
-x-tenant-id: {{xTenantId}}
+POST {{hosturl}}/app-setting-search
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -59,6 +59,6 @@ Content-Type: application/json
 
 ### 4. App Setting By Type
 GET {{hosturl}}/app-setting-type/integration
-Origin: {{Origin}}
 Authorization: Bearer {{Token}}
+Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}

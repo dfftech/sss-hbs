@@ -15,9 +15,9 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Otp Verification Save
 POST {{hosturl}}/otp-verification-save
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -28,9 +28,9 @@ Content-Type: application/json
 
 ### 2. Otp Verification Search
 POST {{hosturl}}/otp-verification-search
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -41,6 +41,25 @@ Content-Type: application/json
 
 ### 3. Otp Verification Entity
 GET {{hosturl}}/otp-verification-entity/OTP_ID
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+
+### 4. Verify OTP
+POST {{hosturl}}/otp-verification-verify
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
+Content-Type: application/json
+
+{
+  "id": "OTP_ID",
+  "uid": "admin@admin.com",
+  "otp": "123456"
+}
+
+### 5. Check OTP
+GET {{hosturl}}/otp-verify-check?id=OTP_ID
+Authorization: Bearer {{Token}}
+Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}

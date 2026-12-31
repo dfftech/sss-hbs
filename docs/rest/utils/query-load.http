@@ -14,55 +14,49 @@ Origin: {{$dotenv ORIGIN}}
 }
 
 ### 1. Query Load LANG (public)
-GET {{hosturl}}/query-load/CONSTANT_TYPES
-x-tenant-id: {{xTenantId}}
+GET {{hosturl}}/query-load/LANG
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 
 ### 2. Query Load ROLE (private)
 GET {{hosturl}}/query-load/ROLE
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 
 ### 3. Query Load PROFILE
 GET {{hosturl}}/query-load/PROFILE?persona=admin&active=true
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 
 ### 4. Query Load with params JSON
 GET {{hosturl}}/query-load/PROFILE?params={%22persona%22:%22admin%22}
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 
 ### 5. Query Load CONSTANT_PUBLIC
 GET {{hosturl}}/query-load/CONSTANT_PUBLIC?type=persona&active=false
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 
 ### 6. Query Load CONSTANT_PRIVATE
 GET {{hosturl}}/query-load/CONSTANT_PRIVATE?type=persona&active=true
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 
 ### 7. Query Load SETTING_PUBLIC
 GET {{hosturl}}/query-load/SETTING_PUBLIC?type=branding&active=true
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 
 ### 8. Query Load SETTING_PRIVATE
 GET {{hosturl}}/query-load/SETTING_PRIVATE?type=integration&active=true
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
-
-###
-GET {{hosturl}}/query-load/STORE_BY_PROFILE?profile_id=BRANCH_ADMIN
 x-tenant-id: {{xTenantId}}
-Authorization: Bearer {{Token}}
-Origin: {{Origin}}

@@ -15,9 +15,9 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Menu Access Save
 POST {{hosturl}}/menu-access-save
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -32,27 +32,31 @@ Content-Type: application/json
 
 ### 2. Menu Access Entity
 GET {{hosturl}}/menu-access-entity/ADMIN_DASHBOARD
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 
 ### 3. Menu Access Search
 POST {{hosturl}}/menu-access-search
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
-  "menuRoleId":["ADMIN_ADMIN"],
-  "active":true
+  "menuRoleId": ["ADMIN_ADMIN", "DEALER_ADMIN"],
+  "persona": "admin",
+  "page": 1,
+  "limit": 10,
+  "orderBy": "updated_at",
+  "order": "DESC"
 }
 
 ### 4. Menu Access Bulk Create
 POST {{hosturl}}/menu-access-bulk-create
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -77,9 +81,9 @@ Content-Type: application/json
 
 ### 5. Menu Access Check
 POST {{hosturl}}/menu-access-check-access
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -90,9 +94,9 @@ Content-Type: application/json
 
 ### 6. Menu Access Delete
 DELETE {{hosturl}}/menu-access-delete
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {

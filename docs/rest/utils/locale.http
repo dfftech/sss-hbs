@@ -15,9 +15,9 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Locale Save
 POST {{hosturl}}/locale-save
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -27,9 +27,9 @@ Content-Type: application/json
 
 ### 2. Locale Search
 POST {{hosturl}}/locale-search
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -41,6 +41,6 @@ Content-Type: application/json
 
 ### 3. Locale Entity
 GET {{hosturl}}/locale-entity/en-US
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}

@@ -15,7 +15,5 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Health Check
 # optional: ?query=ping
-GET {{hosturl}}/health/local
-Authorization: Bearer {{Token}}
+GET {{hosturl}}/health/{{xTenantId}}
 x-tenant-id: {{xTenantId}}
-Origin: {{Origin}}

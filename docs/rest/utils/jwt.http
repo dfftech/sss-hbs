@@ -16,8 +16,8 @@ Origin: {{$dotenv ORIGIN}}
 ### 1. Generate Token
 POST {{hosturl}}/jwt-generate
 Authorization: Bearer {{Token}}
-x-tenant-id: {{xTenantId}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -30,8 +30,8 @@ Content-Type: application/json
 ### 2. Verify Token
 POST {{hosturl}}/jwt-verify
 Authorization: Bearer {{Token}}
-x-tenant-id: {{xTenantId}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -41,5 +41,5 @@ Content-Type: application/json
 ### 3. Regenerate Token
 GET {{hosturl}}/jwt-regenerate
 Authorization: Bearer {{Token}}
-x-tenant-id: {{xTenantId}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}

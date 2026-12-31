@@ -15,9 +15,9 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Site Content Save
 POST {{hosturl}}/site-content-save
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -31,9 +31,9 @@ Content-Type: application/json
 
 ### 2. Site Content Search
 POST {{hosturl}}/site-content-search
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -45,13 +45,13 @@ Content-Type: application/json
 
 ### 3. Site Content Entity
 GET {{hosturl}}/site-content-entity/PRIVACY_POLICIES_1_0_EN_US
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 
 ### 4. Site Content Get
 # optional: ?lang=en-US
 GET {{hosturl}}/site-content-get/PRIVACY_POLICIES
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}

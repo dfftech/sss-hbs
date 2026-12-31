@@ -15,9 +15,9 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Translation Save
 POST {{hosturl}}/translation-save
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -33,9 +33,9 @@ Content-Type: application/json
 
 ### 2. Translation Search Type
 POST {{hosturl}}/translation-search
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -46,15 +46,15 @@ Content-Type: application/json
 
 ### 3. Translation Entity
 GET {{hosturl}}/translation-entity/app_name
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 
 ### 4. Translation Text
 POST {{hosturl}}/translation-text
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -65,15 +65,15 @@ Content-Type: application/json
 
 ### 5. Translation Map
 GET {{hosturl}}/translation-map/en-US
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 
 ### 6. Translation Fill
 POST {{hosturl}}/translation-fill
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -83,9 +83,9 @@ Content-Type: application/json
 
 ### 7. Translation Save Auto
 POST {{hosturl}}/translation-save
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -98,9 +98,9 @@ Content-Type: application/json
 
 ### 8. Translation Search Lang
 POST {{hosturl}}/translation-search
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -111,9 +111,9 @@ Content-Type: application/json
 
 ### 9. Translation Search Type Lang
 POST {{hosturl}}/translation-search
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -125,9 +125,9 @@ Content-Type: application/json
 
 ### 10. Translation Data Type
 POST {{hosturl}}/translation-data
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -136,9 +136,9 @@ Content-Type: application/json
 
 ### 11. Translation Data Lang
 POST {{hosturl}}/translation-data
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -147,9 +147,9 @@ Content-Type: application/json
 
 ### 12. Translation Data Type Lang
 POST {{hosturl}}/translation-data
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -159,18 +159,18 @@ Content-Type: application/json
 
 ### 13. Translation Lang
 POST {{hosturl}}/translation-lang
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {}
 
 ### 14. Translation Lang en-US
 POST {{hosturl}}/translation-lang
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {

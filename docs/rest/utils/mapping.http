@@ -13,10 +13,12 @@ Origin: {{$dotenv ORIGIN}}
 "provider": "{{$dotenv AUTH_PROVIDER}}"
 }
 
+@mappingId = PASTE_data.id_FROM_SAVE
+
 ### 1. Mapping Save
 POST {{hosturl}}/mapping-save
-Origin: {{Origin}}
 Authorization: Bearer {{Token}}
+Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
@@ -31,8 +33,8 @@ Content-Type: application/json
 
 ### 2. Mapping Batch Save
 POST {{hosturl}}/mapping-batch-save
-Origin: {{Origin}}
 Authorization: Bearer {{Token}}
+Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
@@ -56,14 +58,14 @@ Content-Type: application/json
 
 ### 3. Mapping Entity
 GET {{hosturl}}/mapping-entity/{{mappingId}}
-Origin: {{Origin}}
 Authorization: Bearer {{Token}}
+Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 
 ### 4. Mapping Search
 POST {{hosturl}}/mapping-search
-Origin: {{Origin}}
 Authorization: Bearer {{Token}}
+Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
@@ -75,14 +77,14 @@ Content-Type: application/json
 
 ### 5. Mapping By Type
 GET {{hosturl}}/mapping-type/Test-Application
-Origin: {{Origin}}
 Authorization: Bearer {{Token}}
+Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 
 ### 6. Mapping Entity Data - success (seed docs/sql/mappings_seed.sql first; type "product")
 POST {{hosturl}}/mapping-entity-data
-Origin: {{Origin}}
 Authorization: Bearer {{Token}}
+Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
@@ -105,8 +107,8 @@ Content-Type: application/json
 
 ### 7. Mapping Entity Data - missing required field (expect data: null, error "[id: unknown] Missing required value(s) for: id (input field \"item_id\"), name_lang.en-US (input field \"product_name\")")
 POST {{hosturl}}/mapping-entity-data
-Origin: {{Origin}}
 Authorization: Bearer {{Token}}
+Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
@@ -119,8 +121,8 @@ Content-Type: application/json
 
 ### 7b. Mapping Entity Data - id present but another required field missing (expect error "[id: 1010004] Missing required value(s) for: name_lang.en-US (input field \"product_name\")")
 POST {{hosturl}}/mapping-entity-data
-Origin: {{Origin}}
 Authorization: Bearer {{Token}}
+Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
@@ -133,8 +135,8 @@ Content-Type: application/json
 
 ### 8. Mapping Entity Data - unknown type (expect data: null, error "No active mapping rules found for type \"does-not-exist\"")
 POST {{hosturl}}/mapping-entity-data
-Origin: {{Origin}}
 Authorization: Bearer {{Token}}
+Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
@@ -154,10 +156,9 @@ Content-Type: application/json
 # flc_code, search_text_en) are simply ignored by the mapper.
 POST {{hosturl}}/mapping-batch-entity-data
 Authorization: Bearer {{Token}}
+Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
-Origin: {{Origin}}
-x-branch-id: {{xBranchId}}
 
 {
   "type": "product",
@@ -167,6 +168,7 @@ x-branch-id: {{xBranchId}}
       "hh_item_number": "1010-004",
       "vendor_part_number": "MECMT14402",
       "brand": "MECHTOOLS",
+      "product_name": "Split Leather Carpenters Waist Apron - 11 Pockets",
       "department_code": "119",
       "department_name": "TOOLS, HAND",
       "category_code": "246",
@@ -212,8 +214,8 @@ x-branch-id: {{xBranchId}}
 
 ### 10. Mapping Batch Entity Data - request-level failure (empty items, expect data: null, error "[id: unknown] Mapping \"items\" must be a non-empty array")
 POST {{hosturl}}/mapping-batch-entity-data
-Origin: {{Origin}}
 Authorization: Bearer {{Token}}
+Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
@@ -229,8 +231,8 @@ Content-Type: application/json
 #   { id, data: {...} }                                           <- item 3: valid, unaffected by item 2
 # ], total: 3
 POST {{hosturl}}/mapping-batch-entity-data
-Origin: {{Origin}}
 Authorization: Bearer {{Token}}
+Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 

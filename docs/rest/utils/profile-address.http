@@ -15,9 +15,9 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Profile Address Save
 POST {{hosturl}}/profile-address-save
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -27,9 +27,9 @@ Content-Type: application/json
 
 ### 2. Profile Address Search
 POST {{hosturl}}/profile-address-search
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
@@ -40,6 +40,6 @@ Content-Type: application/json
 
 ### 3. Profile Address Entity
 GET {{hosturl}}/profile-address-entity/ADMIN_ADMIN-64f50ed5-c754-4bbb-980a-adf93a6d868e
-x-tenant-id: {{xTenantId}}
 Authorization: Bearer {{Token}}
 Origin: {{Origin}}
+x-tenant-id: {{xTenantId}}
