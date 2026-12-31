@@ -15,7 +15,7 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Template Save
 POST {{hosturl}}/template-save
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -32,13 +32,13 @@ Content-Type: application/json
 
 ### 2. Template Entity
 GET {{hosturl}}/template-entity/otp-email_en-US
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 
 ### 3. Template Search
 POST {{hosturl}}/template-search
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -53,7 +53,7 @@ Content-Type: application/json
 
 ### 4. Template Render
 POST {{hosturl}}/template-render
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json

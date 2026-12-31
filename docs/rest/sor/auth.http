@@ -16,7 +16,7 @@ Origin: {{$dotenv ORIGIN}}
 ### 1. Signin
 POST {{hosturl}}/auth-signin
 x-tenant-id: {{xTenantId}}
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 Content-Type: application/json
 
@@ -30,7 +30,7 @@ Content-Type: application/json
 # password is optional for provisioned / profile-style signups
 POST {{hosturl}}/auth-signup
 x-tenant-id: {{xTenantId}}
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 Content-Type: application/json
 
@@ -50,7 +50,7 @@ Content-Type: application/json
 ### 3. Send OTP
 POST {{hosturl}}/auth-send-otp
 x-tenant-id: {{xTenantId}}
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 Content-Type: application/json
 
@@ -61,7 +61,7 @@ Content-Type: application/json
 ### 4. Verify OTP
 POST {{hosturl}}/auth-verify-otp
 x-tenant-id: {{xTenantId}}
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 Content-Type: application/json
 
@@ -75,7 +75,7 @@ Content-Type: application/json
 ### 5. Verify Account
 POST {{hosturl}}/auth-verify-account
 x-tenant-id: {{xTenantId}}
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 Content-Type: application/json
 
@@ -87,7 +87,7 @@ Content-Type: application/json
 ### 6. Forgot Password
 POST {{hosturl}}/auth-forgot-password
 x-tenant-id: {{xTenantId}}
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 Content-Type: application/json
 
@@ -99,7 +99,7 @@ Content-Type: application/json
 ### 7. Reset Password
 POST {{hosturl}}/auth-reset-password
 x-tenant-id: {{xTenantId}}
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 Content-Type: application/json
 

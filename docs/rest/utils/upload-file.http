@@ -20,7 +20,7 @@ Origin: {{$dotenv ORIGIN}}
 # with the public `data.download` as `url` and the `data.provider` / `data.type`
 # returned by sss (provider is `{tenant}-{branch}`, each defaulting to "admin").
 POST {{hosturl}}/upload-file-save
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -36,13 +36,13 @@ Content-Type: application/json
 
 ### 2. Upload File Entity
 GET {{hosturl}}/upload-file-entity/{{uploadId}}
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 
 ### 3. Upload File Search
 POST {{hosturl}}/upload-file-search
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -56,7 +56,7 @@ Content-Type: application/json
 
 ### 4. Upload File Status
 POST {{hosturl}}/upload-file-status
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -70,7 +70,7 @@ Content-Type: application/json
 
 ### 5. Upload File Delete
 POST {{hosturl}}/upload-file-delete
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json

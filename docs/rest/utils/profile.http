@@ -15,7 +15,7 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Profile Save
 POST {{hosturl}}/profile-save
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -36,7 +36,7 @@ Content-Type: application/json
 
 ### 2. Profile Search
 POST {{hosturl}}/profile-search
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -50,13 +50,13 @@ Content-Type: application/json
 
 ### 3. Profile Entity
 GET {{hosturl}}/profile-entity/ADMIN_ADMIN
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 
 ### 4. Profile Role Search (all profiles, not archived, whose roles contains roleId)
 POST {{hosturl}}/profile-role-search
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -67,7 +67,7 @@ Content-Type: application/json
 
 ### 5. Profile Role Add
 POST {{hosturl}}/profile-role-add
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -79,7 +79,7 @@ Content-Type: application/json
 
 ### 6. Profile Role Delete
 POST {{hosturl}}/profile-role-delete
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json

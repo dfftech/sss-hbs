@@ -26,7 +26,7 @@ Origin: {{$dotenv ORIGIN}}
 # (with its rows in `data`), or
 # OPERATION_FAILED on error. `requestId` is the request body's `uploadId`.
 POST {{hosturl}}/csv-sse
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{$dotenv ORIGIN}}
 Content-Type: application/json
 x-tenant-id: {{xTenantId}}

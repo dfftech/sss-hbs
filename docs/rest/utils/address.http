@@ -15,7 +15,7 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Address Save
 POST {{hosturl}}/address-save
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -35,7 +35,7 @@ Content-Type: application/json
 
 ### 2. Address Search
 POST {{hosturl}}/address-search
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -51,6 +51,6 @@ Content-Type: application/json
 
 ### 3. Address Entity
 GET {{hosturl}}/address-entity/64f50ed5-c754-4bbb-980a-adf93a6d868e
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}

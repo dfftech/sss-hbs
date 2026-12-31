@@ -16,11 +16,11 @@ Origin: {{$dotenv ORIGIN}}
 ### List every locale/namespace under .migration/locales
 GET {{hosturl}}/content-load?query=locales
 x-tenant-id: {{xTenantId}}
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 
 ###
 GET {{hosturl}}/content-load?query=theme
 x-tenant-id: {{xTenantId}}
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}

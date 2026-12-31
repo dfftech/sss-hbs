@@ -16,6 +16,6 @@ Origin: {{$dotenv ORIGIN}}
 ### 1. Health Check
 # optional: ?query=ping
 GET {{hosturl}}/health/{{xTenantId}}
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{$dotenv ORIGIN}}
 x-tenant-id: {{xTenantId}}

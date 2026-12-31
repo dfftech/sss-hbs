@@ -17,7 +17,7 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Mapping Save
 POST {{hosturl}}/mapping-save
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -33,7 +33,7 @@ Content-Type: application/json
 
 ### 2. Mapping Batch Save
 POST {{hosturl}}/mapping-batch-save
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -58,13 +58,13 @@ Content-Type: application/json
 
 ### 3. Mapping Entity
 GET {{hosturl}}/mapping-entity/{{mappingId}}
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 
 ### 4. Mapping Search
 POST {{hosturl}}/mapping-search
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -77,13 +77,13 @@ Content-Type: application/json
 
 ### 5. Mapping By Type
 GET {{hosturl}}/mapping-type/Test-Application
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 
 ### 6. Mapping Entity Data - success (seed docs/sql/mappings_seed.sql first; type "product")
 POST {{hosturl}}/mapping-entity-data
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -107,7 +107,7 @@ Content-Type: application/json
 
 ### 7. Mapping Entity Data - missing required field (expect data: null, error "[id: unknown] Missing required value(s) for: id (input field \"item_id\"), name_lang.en-US (input field \"product_name\")")
 POST {{hosturl}}/mapping-entity-data
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -121,7 +121,7 @@ Content-Type: application/json
 
 ### 7b. Mapping Entity Data - id present but another required field missing (expect error "[id: 1010004] Missing required value(s) for: name_lang.en-US (input field \"product_name\")")
 POST {{hosturl}}/mapping-entity-data
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -135,7 +135,7 @@ Content-Type: application/json
 
 ### 8. Mapping Entity Data - unknown type (expect data: null, error "No active mapping rules found for type \"does-not-exist\"")
 POST {{hosturl}}/mapping-entity-data
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -155,7 +155,7 @@ Content-Type: application/json
 # items.length. Fields not in the active "product" mapping (e.g. vendor_part_number, brand,
 # flc_code, search_text_en) are simply ignored by the mapper.
 POST {{hosturl}}/mapping-batch-entity-data
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -214,7 +214,7 @@ Content-Type: application/json
 
 ### 10. Mapping Batch Entity Data - request-level failure (empty items, expect data: null, error "[id: unknown] Mapping \"items\" must be a non-empty array")
 POST {{hosturl}}/mapping-batch-entity-data
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -231,7 +231,7 @@ Content-Type: application/json
 #   { id, data: {...} }                                           <- item 3: valid, unaffected by item 2
 # ], total: 3
 POST {{hosturl}}/mapping-batch-entity-data
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json

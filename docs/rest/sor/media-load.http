@@ -16,5 +16,5 @@ Origin: {{$dotenv ORIGIN}}
 ### Top-level file directly under media/
 GET {{hosturl}}/media-load?query=photo-1.jpg
 x-tenant-id: {{xTenantId}}
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}

@@ -21,72 +21,72 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Catalog (pulls the repo, lists versions and actions of every folder)
 GET {{hosturl}}/migration/catalog
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{$dotenv ORIGIN}}
 x-tenant-id: {{xTenantId}}
 
 ### 2. Resync (deletes the local clone and clones the repo again)
 GET {{hosturl}}/migration/resync
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{$dotenv ORIGIN}}
 x-tenant-id: {{xTenantId}}
 
 ### 3. Promote one core version (core DB)
 GET {{hosturl}}/migration/core/0001/promote
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{$dotenv ORIGIN}}
 x-tenant-id: {{xTenantId}}
 
 ### 4. Promote the core z-order
 GET {{hosturl}}/migration/core/z-order/promote
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{$dotenv ORIGIN}}
 x-tenant-id: {{xTenantId}}
 
 ### 5. Roll back one core version
 GET {{hosturl}}/migration/core/0001/rollback
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{$dotenv ORIGIN}}
 x-tenant-id: {{xTenantId}}
 
 ### 6. Promote a tenants version on every tenant
 GET {{hosturl}}/migration/tenants/0001/promote/all
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{$dotenv ORIGIN}}
 x-tenant-id: {{xTenantId}}
 
 ### 7. Promote the tenants z-order on every tenant
 GET {{hosturl}}/migration/tenants/z-order/promote/all
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{$dotenv ORIGIN}}
 x-tenant-id: {{xTenantId}}
 
 ### 8. Promote the tenants z-order on one tenant
 GET {{hosturl}}/migration/tenants/z-order/promote/{{tenant}}
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{$dotenv ORIGIN}}
 x-tenant-id: {{xTenantId}}
 
 ### 8b. Promote the tenants z-order on one tenant (new tenant setup, query param)
 GET {{hosturl}}/migration-tenant?id={{tenant}}
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{$dotenv ORIGIN}}
 x-tenant-id: {{xTenantId}}
 
 ### 9. Roll back a tenants version on one tenant
 GET {{hosturl}}/migration/tenants/0001/rollback/{{tenant}}
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{$dotenv ORIGIN}}
 x-tenant-id: {{xTenantId}}
 
 ### 10. Tenant folder pg/{tenant} (not the shared tenants folder), on that tenant's DB
 GET {{hosturl}}/migration/{{tenant}}/0000/promote
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{$dotenv ORIGIN}}
 x-tenant-id: {{xTenantId}}
 
 ### 11. Tenant folder z-order rollback
 GET {{hosturl}}/migration/{{tenant}}/z-order/rollback
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{$dotenv ORIGIN}}
 x-tenant-id: {{xTenantId}}

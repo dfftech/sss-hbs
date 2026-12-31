@@ -20,14 +20,14 @@ Origin: {{$dotenv ORIGIN}}
 # `type` is mandatory — appended to the object key. `provider` is derived
 # server-side from x-tenant-id/x-branch-id headers (each defaults to "admin").
 GET {{hosturl}}/sss-url?fileName=0001.png&type=profile
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 x-branch-id: {{xBranchId}}
 
 ### 2. Sss Url Private
 GET {{hosturl}}/sss-url?fileName=jwt.png&private=true&type=Profile%20Photos
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 x-branch-id: {{xBranchId}}

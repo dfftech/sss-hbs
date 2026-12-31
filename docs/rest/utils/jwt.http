@@ -15,7 +15,7 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Generate Token
 POST {{hosturl}}/jwt-generate
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -29,7 +29,7 @@ Content-Type: application/json
 
 ### 2. Verify Token
 POST {{hosturl}}/jwt-verify
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -40,6 +40,6 @@ Content-Type: application/json
 
 ### 3. Regenerate Token
 GET {{hosturl}}/jwt-regenerate
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}

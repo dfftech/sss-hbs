@@ -15,12 +15,12 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Query Report PROFILE_REPORT
 GET {{hosturl}}/query-report/PROFILE_REPORT?persona=admin
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 
 ### 2. Query Report PROFILE_SUMMARY_BY_PERSONA
 GET {{hosturl}}/query-report/PROFILE_SUMMARY_BY_PERSONA
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}

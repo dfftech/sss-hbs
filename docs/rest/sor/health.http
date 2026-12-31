@@ -17,6 +17,6 @@ Origin: {{$dotenv ORIGIN}}
 # :id is the tenant path param (tenant comes from the path, not a header).
 # optional: ?query=ping
 GET {{hosturl}}/health/local
-Cookie: token={{Token}}
+Authorization: {{Token}}
 x-tenant-id: {{xTenantId}}
 Origin: {{Origin}}

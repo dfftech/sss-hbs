@@ -15,7 +15,7 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Create / Save Tenant
 POST {{hosturl}}/tenant-save
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -29,7 +29,7 @@ Content-Type: application/json
 
 ### 2. Search Tenants
 POST {{hosturl}}/tenant-search
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -45,13 +45,13 @@ Content-Type: application/json
 
 ### 3. Get Tenant by ID
 GET {{hosturl}}/tenant-entity/organization
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 
 ### 4. Update Tenant Active Status
 POST {{hosturl}}/tenant-status
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -63,7 +63,7 @@ Content-Type: application/json
 
 ### 5. Save Tenant Branch Profile
 POST {{hosturl}}/tenant-branch-profile-save
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -80,13 +80,13 @@ Content-Type: application/json
 
 ### 6. Get Tenant Branch Profile by ID
 GET {{hosturl}}/tenant-branch-profile-entity/organization
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 
 ### 7. Get Tenant Branch (Proxies to api-ms branch-entity)
 POST {{hosturl}}/tenant-branch/organization
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -97,7 +97,7 @@ Content-Type: application/json
 
 ### 8. Get Tenant Profile (Proxies to util-ms profile-entity)
 POST {{hosturl}}/tenant-profile/organization
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -108,7 +108,7 @@ Content-Type: application/json
 
 ### 9. Get Address by ID for Tenant (Proxies to util-ms address-entity)
 POST {{hosturl}}/tenant/address-entity/organization
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -119,7 +119,7 @@ Content-Type: application/json
 
 ### 10. Get Tenant Qdrant Collections (Proxies to ai-ms qdrant/collections)
 POST {{hosturl}}/tenant/qdrant/collections/organization
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json

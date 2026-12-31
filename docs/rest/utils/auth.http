@@ -15,7 +15,7 @@ Origin: {{$dotenv ORIGIN}}
 
 ### 1. Signin
 POST {{hosturl}}/auth-signin
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -28,7 +28,7 @@ Content-Type: application/json
 
 ### 2. Signup
 POST {{hosturl}}/auth-signup
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -44,7 +44,7 @@ Content-Type: application/json
 
 ### 3. Send OTP
 POST {{hosturl}}/auth-send-otp
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -56,7 +56,7 @@ Content-Type: application/json
 
 ### 4. Verify OTP
 POST {{hosturl}}/auth-verify-otp
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -70,7 +70,7 @@ Content-Type: application/json
 
 ### 5. Forgot Password
 POST {{hosturl}}/auth-forgot-password
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -82,7 +82,7 @@ Content-Type: application/json
 
 ### 6. Reset Password
 POST {{hosturl}}/auth-reset-password
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -95,7 +95,7 @@ Content-Type: application/json
 
 ### 7. Verify Account
 POST {{hosturl}}/auth-verify-account
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
@@ -107,7 +107,7 @@ Content-Type: application/json
 
 ### 8. Google Signin
 POST {{hosturl}}/auth-google-signin
-Cookie: token={{Token}}
+Authorization: {{Token}}
 Origin: {{Origin}}
 x-tenant-id: {{xTenantId}}
 Content-Type: application/json
