@@ -50,6 +50,7 @@ const environment = {
   kafkaUsername: env('KAFKA_USERNAME'),
   kafkaPassword: env('KAFKA_PASSWORD'),
   kafkaSaslMechanism: env('KAFKA_SASL_MECHANISM'),
+  kafkaTenantTriggerTopic: env('KAFKA_TENANT_TRIGGER_TOPIC'),
   kafkaLogSend: env('KAFKA_LOG_SEND'),
   kafkaLogTopic: env('KAFKA_LOG_TOPIC'),
   kafkaLogFlushMs: env('KAFKA_LOG_FLUSH_MS'),
@@ -95,7 +96,7 @@ export const appConfig: AppConfig = {
     clientId: parseText(environment.kafkaClientId, SERVICE_NAME),
     isSsl: parseBoolean(environment.kafkaSsl, false),
     sasl: parseKafkaSasl(environment.kafkaUsername, environment.kafkaPassword, environment.kafkaSaslMechanism),
-    tenantTriggerTopic: parseText(readEnv("KAFKA_TENANT_TRIGGER_TOPIC"), BASE_NAME+"_TENANT_TRIGGER_ID"),
+    tenantTriggerTopic: parseText(environment.kafkaTenantTriggerTopic, BASE_NAME + "_TENANT_TRIGGER_ID"),
     log: {
       isEnabled: parseBoolean(environment.kafkaLogSend, false),
       topic: parseText(environment.kafkaLogTopic, 'app-logs'),

@@ -4,6 +4,7 @@ metadata:
   name: {{to_kebab_case module}}-config
   namespace: {{to_kebab_case tenant}}-{{to_kebab_case module}}
 data:
+  {{to_screaming_snake_case module}}_KAFKA_TENANT_TRIGGER_TOPIC: {{to_screaming_snake_case module}}_TENANT_TRIGGER_ID
   {{to_screaming_snake_case module}}_API_BASE_URL: "https://api-dev.{{to_kebab_case module}}.com/api"
   {{to_screaming_snake_case module}}_API_JWT_KEY: {{to_kebab_case module}}_jwt_key
   {{to_screaming_snake_case module}}_MS_SOR_URL: "http://{{to_kebab_case module}}-sor-ms-svc.{{to_kebab_case tenant}}-{{to_kebab_case module}}.svc.cluster.local"
