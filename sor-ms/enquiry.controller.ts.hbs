@@ -1,0 +1,25 @@
+// enquiry.controller.ts
+// Enquiry routes of the gateway: POST /enquiry-save creates (no id) or updates (with id) a feedback or contact us message.
+import type { Elysia } from "elysia";
+import { EnquiryDto, type EnquirySaveRequest } from "./enquiry.dto";
+import type { EnquiryService } from "./enquiry.service";
+
+export class EnquiryController {
+  private readonly service: EnquiryService;
+
+  constructor(service: EnquiryService) {
+    this.service = service;
+  }
+
+  /** POST /enquiry-save */
+  async SaveEnquiry(context: { body: EnquirySaveRequest }): Promise<unknown> {
+    return this.service.SaveService(context.body);
+  }
+
+  /** Adds the routes of the module to the given Elysia instance. */
+  register(app: Elysia): void {
+    const saveEnquiry = this.SaveEnquiry.bind(this);
+    const saveOptions = { body: EnquiryDto.SaveSchema };
+    app.post("/enquiry-save", saveOptions, saveEnquiry);
+  }
+}

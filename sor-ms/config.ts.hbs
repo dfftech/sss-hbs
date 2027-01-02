@@ -1,28 +1,136 @@
-// config.ts
-// The one configuration of the service. Only this file reads process.env; the library and the modules read the
-// values through readAppConfig() or the exports below. Environment names keep the {{{base}}}_ prefix of the
-// previous Encore version, so existing deployments keep the same settings.
+
 import {
-  DEFAULT_LOG_TOPIC,
+  buildDefaultConfig,
   DEFAULT_MASK_KEYS,
+  env,
   parseBoolean,
   parseKafkaSasl,
   parseList,
   parseLogLevel,
   parseNumber,
   parseText,
+  setAppConfig,
   type AppConfig,
   type ModuleDefinition,
 } from 'shared-lib-pg';
-import packageJson from "../package.json" with { type: "json" };
-import { AppModule } from "./modules/app/app.module";
-import { CacheModule } from "./modules/cache/cache.module";
-import { AuthModule } from "./modules/auth/auth.module";
-import { HealthModule } from "./modules/health/health.module";
+import { toKebabCase } from "dff-util";
+import appPackage from "../package.json" with { type: "json" };
+import { AppModule } from "./modules/app/app.module.ts";
+import { AuthModule } from "./modules/auth/auth.module.ts";
+import { CacheModule } from "./modules/cache/cache.module.ts";
+import { EnquiryModule } from "./modules/enquiry/enquiry.module.ts";
+import { HealthModule } from "./modules/health/health.module.ts";
 
-const API_BASE_URL = parseText(process.env.{{{base}}}_API_BASE_URL, "https://api-np.deeptechfoundry.ca/api");
+export const MODULES: ModuleDefinition[] = [
+  { name: "app", module: AppModule },
+  { name: "auth", module: AuthModule },
+  { name: "cache", module: CacheModule },
+  { name: "health", module: HealthModule },
+  { name: "enquiry", module: EnquiryModule },
+];
 
-/** Base URLs of the microservices the gateway proxies to. */
+const BASE_NAME = parseText(process.env.BASE_NAME, '{{{base}}}');
+const bootstrapConfig = buildDefaultConfig();
+bootstrapConfig.baseName = BASE_NAME;
+setAppConfig(bootstrapConfig);
+
+const environment = {
+  apiBaseUrl: env('API_BASE_URL'),
+  baseName: env('BASE_NAME') || '{{{base}}}',
+  serviceName: env('SERVICE_NAME') || '{{{app}}}',
+  dbUrl:
+    env('DB_URL') ||
+    'postgresql://postgres:postgres@localhost:5432/app?options=-c%20search_path%3Dcore',
+  dbPoolSize: env('DB_POOL_SIZE') || '5',
+  dbIdleTimeoutMs: env('DB_IDLE_TIMEOUT_MS'),
+  dbConnectTimeoutMs: env('DB_CONNECT_TIMEOUT_MS'),
+  dbTenantEvents: env('DB_TENANT_EVENTS'),
+  jwtSecret: env('API_JWT_SECRET'),
+  jwtKey: env('API_JWT_KEY'),
+  jwtExpiresIn: env('API_JWT_EXPIRES_IN'),
+  jwtMaxExpiresIn: env('API_JWT_MAX_EXPIRES_IN'),
+  logLevel: env('LOG_LEVEL'),
+  logResponse: env('LOG_RESPONSE'),
+  logMaskKeys: env('LOG_MASK_KEYS'),
+  kafkaBrokers: env('KAFKA_BROKERS'),
+  kafkaClientId: env('KAFKA_CLIENT_ID'),
+  kafkaSsl: env('KAFKA_SSL'),
+  kafkaUsername: env('KAFKA_USERNAME'),
+  kafkaPassword: env('KAFKA_PASSWORD'),
+  kafkaSaslMechanism: env('KAFKA_SASL_MECHANISM'),
+  kafkaTenantTriggerTopic: env('KAFKA_TENANT_TRIGGER_TOPIC'),
+  kafkaLogSend: env('KAFKA_LOG_SEND'),
+  kafkaLogTopic: env('KAFKA_LOG_TOPIC'),
+  kafkaLogFlushMs: env('KAFKA_LOG_FLUSH_MS'),
+  kafkaLogBatchSize: env('KAFKA_LOG_BATCH_SIZE'),
+  kafkaLogQueueMax: env('KAFKA_LOG_QUEUE_MAX'),
+  corsEnabled: env('CORS_ENABLED'),
+  corsOrigins: env('CORS_ORIGINS'),
+  corsMethods: env('CORS_METHODS'),
+  corsHeaders: env('CORS_HEADERS'),
+  modulesDisabled: env('MODULES_DISABLED'),
+};
+
+const SERVICE_NAME = parseText(environment.serviceName, '{{{app}}}');
+
+export const appConfig: AppConfig = {
+  baseName: BASE_NAME,
+  serviceName: SERVICE_NAME,
+  version: appPackage.version,
+  server: {
+    port: parseNumber(process.env.PORT, {{{port}}}),
+    hostname: '0.0.0.0',
+    isSignalHandled: true,
+  },
+  db: {
+    url: parseText(environment.dbUrl, ''),
+    poolSize: parseNumber(environment.dbPoolSize, 10),
+    idleTimeoutMs: parseNumber(environment.dbIdleTimeoutMs, 20_000),
+    connectTimeoutMs: parseNumber(environment.dbConnectTimeoutMs, 60_000),
+  },
+  jwt: {
+    secret: parseText(environment.jwtSecret, ''),
+    key: parseText(environment.jwtKey, 'API_JWT_KEY'),
+    expiresIn: parseNumber(environment.jwtExpiresIn, 900),
+    maxExpiresIn: parseNumber(environment.jwtMaxExpiresIn, 36_000),
+  },
+  log: {
+    level: parseLogLevel(environment.logLevel, 'info'),
+    isResponseLogged: parseBoolean(environment.logResponse, false),
+    maskKeys: parseList(environment.logMaskKeys, DEFAULT_MASK_KEYS),
+  },
+  kafka: {
+    brokers: parseList(environment.kafkaBrokers, ['localhost:9092']),
+    clientId: parseText(environment.kafkaClientId, SERVICE_NAME),
+    isSsl: parseBoolean(environment.kafkaSsl, false),
+    sasl: parseKafkaSasl(environment.kafkaUsername, environment.kafkaPassword, environment.kafkaSaslMechanism),
+    tenantTriggerTopic: parseText(environment.kafkaTenantTriggerTopic, BASE_NAME + "_TENANT_TRIGGER_ID"),
+    log: {
+      isEnabled: parseBoolean(environment.kafkaLogSend, false),
+      topic: parseText(environment.kafkaLogTopic, 'app-logs'),
+      flushMs: parseNumber(environment.kafkaLogFlushMs, 500),
+      batchSize: parseNumber(environment.kafkaLogBatchSize, 200),
+      queueMax: parseNumber(environment.kafkaLogQueueMax, 10_000),
+    },
+  },
+  http: {
+    apiBaseUrl: parseText(environment.apiBaseUrl, ''),
+  },
+  cors: {
+    isEnabled: parseBoolean(environment.corsEnabled, true),
+    origins: parseList(environment.corsOrigins, ['*']),
+    methods: parseList(environment.corsMethods, ['*']),
+    headers: parseList(environment.corsHeaders, ['*']),
+  },
+  modules: MODULES,
+  disabledModules: parseList(environment.modulesDisabled, []),
+};
+
+/** Base URL + prefix of the other services: <API_BASE_URL>/<base-name>-<service>. */
+const MS_BASE_URL = parseText(environment.apiBaseUrl, '');
+const MS_PREFIX = toKebabCase(BASE_NAME);
+
+/** Service URLs: BASE_NAME-prefixed MS_<NAME>_URL (e.g. CORE_MS_SOR_URL), else MS_BASE_URL/<base-name>-<service>. */
 export const MS_URLS = {
   ai: env('MS_AI_URL') || MS_BASE_URL + '/' + MS_PREFIX + '-ai',
   api: env('MS_API_URL') || MS_BASE_URL + '/' + MS_PREFIX + '-api',
@@ -34,68 +142,4 @@ export const MS_URLS = {
 };
 
 /** Role that gets the full (not public) content from /load/:id. */
-export const PRIVILEGED_ROLE = parseText(process.env.PUBLIC_ROLE, "SYSTEM");
-
-const kafkaUsername = parseText(process.env.{{{base}}}_KAFKA_USERNAME, "admin");
-const kafkaPassword = parseText(process.env.{{{base}}}_KAFKA_PASSWORD, "xxxx");
-const kafkaSasl = parseKafkaSasl(kafkaUsername, kafkaPassword, process.env.{{{base}}}_KAFKA_SASL_MECHANISM);
-
-export const MODULES: ModuleDefinition[] = [
-  { name: "app", module: AppModule },
-  { name: "auth", module: AuthModule },
-  { name: "cache", module: CacheModule },
-  { name: "health", module: HealthModule },
-];
-
-export const appConfig: AppConfig = {
-  baseName: '{{{base}}}',
-  serviceName: '{{{app}}}',
-  version: packageJson.version,
-  server: {
-    port: parseNumber(process.env.PORT, {{{port}}}),
-    hostname: parseText(process.env.{{{base}}}_HOST, '0.0.0.0'),
-    isSignalHandled: true,
-  },
-  db: {
-    url: parseText(process.env.{{{base}}}_DB_URL, ''),
-    poolSize: 10,
-    idleTimeoutMs: 20_000,
-    connectTimeoutMs: 60_000,
-    isTenantEventsEnabled: true,
-  },
-  jwt: {
-    secret: parseText(process.env.{{{base}}}_API_JWT_SECRET, ''),
-    key: parseText(process.env.{{{base}}}_API_JWT_KEY, 'botnbolt_jwt_key'),
-    expiresIn: parseNumber(process.env.{{{base}}}_API_JWT_EXPIRES_IN, 90),
-    maxExpiresIn: 36_000,
-  },
-  log: {
-    level: parseLogLevel(process.env.{{{base}}}_LOG_LEVEL, 'info'),
-    isResponseLogged: parseBoolean(process.env.{{{base}}}_LOG_RESPONSE, false),
-    maskKeys: parseList(process.env.{{{base}}}_LOG_MASK_KEYS, DEFAULT_MASK_KEYS),
-  },
-  kafka: {
-    brokers: parseList(process.env.{{{base}}}_KAFKA_BROKERS, ['192.168.1.2:29094']),
-    clientId: parseText(process.env.{{{base}}}_KAFKA_CLIENT_ID, '{{{app}}}'),
-    isSsl: false,
-    sasl: kafkaSasl,
-    log: {
-      isEnabled: parseBoolean(process.env.{{{base}}}_KAFKA_LOG_SEND, false),
-      topic: parseText(process.env.{{{base}}}_KAFKA_LOG_TOPIC, DEFAULT_LOG_TOPIC),
-      flushMs: 500,
-      batchSize: 200,
-      queueMax: 10_000,
-    },
-  },
-  http: {
-    apiBaseUrl: API_BASE_URL,
-  },
-  cors: {
-    isEnabled: parseBoolean(process.env.{{{base}}}_CORS_ENABLED, true),
-    origins: parseList(process.env.{{{base}}}_CORS_ORIGINS, ['*']),
-    methods: parseList(process.env.{{{base}}}_CORS_METHODS, ['*']),
-    headers: parseList(process.env.{{{base}}}_CORS_HEADERS, ['*']),
-  },
-  modules: MODULES,
-  disabledModules: parseList(process.env.{{{base}}}_MODULES_DISABLED, []),
-};
+export const PRIVILEGED_ROLE = parseText(env('PUBLIC_ROLE'), 'SYSTEM');

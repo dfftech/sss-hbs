@@ -1,0 +1,82 @@
+// tests/enquiry-module.test.ts
+// Tests for the enquiry gateway route: the body schema of POST /enquiry-save. The forward to main-ms is not called here.
+import { describe, expect, it } from "bun:test";
+import { Elysia } from "elysia";
+import { ENQUIRY_ROUTES_OPTIONS, EnquiryDto } from "../src/modules/enquiry/enquiry.dto";
+
+const app = new Elysia(ENQUIRY_ROUTES_OPTIONS).post("/enquiry-save", { body: EnquiryDto.SaveSchema }, (context: { body: unknown }) => ({ data: context.body }));
+
+async function postJson(payload: unknown): Promise<Response> {
+  const request = new Request("http://localhost/enquiry-save", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return app.handle(request);
+}
+
+const contactPayload = {
+  email: "dealer@admin.com",
+  name: "UserName M",
+  summary: "More.....",
+  type: "contact_us",
+  data: { topic: "billing_or_payment_question" },
+};
+
+const feedbackPayload = {
+  name: "Title",
+  summary: "Title",
+  type: "feedback",
+  data: {
+    metadata: {
+      currentPageUrl: "https://dealer-np.example.com/contact",
+      userAgent: "Brave 159.0.0.0",
+      viewport: { width: 980, height: 794 },
+      feedbackType: "idea",
+    },
+    relatedRequests: [{ requestId: "a6bba7da4b7b18a0-MRS", apiUrl: "/__next.__PAGE__.txt" }],
+    screenshot: ["https://example.com/feedback.jpg"],
+    status: "new",
+    notes: null,
+    type: "idea",
+  },
+};
+
+async function testAcceptsFeedbackPayload(): Promise<void> {
+  expect((await postJson(feedbackPayload)).status).toBe(200);
+}
+
+async function testAcceptsContactPayload(): Promise<void> {
+  expect((await postJson(contactPayload)).status).toBe(200);
+}
+
+async function testAcceptsUpdateWithIdAndTenant(): Promise<void> {
+  expect((await postJson({ tenantId: "local", id: "row-1", data: { status: "resolved" } })).status).toBe(200);
+}
+
+async function testRejectsOldFlatPayload(): Promise<void> {
+  expect((await postJson({ title: "Improve", description: "Improve", type: "idea" })).status).toBe(422);
+}
+
+async function testRejectsEnquiryType(): Promise<void> {
+  expect((await postJson({ ...contactPayload, enquiryType: "contact" })).status).toBe(422);
+}
+
+async function testRejectsUnknownType(): Promise<void> {
+  expect((await postJson({ ...contactPayload, type: "other" })).status).toBe(422);
+}
+
+async function testRejectsRelatedRequestWithoutApiUrl(): Promise<void> {
+  const payload = { ...feedbackPayload, data: { type: "idea", relatedRequests: [{ requestId: "1" }] } };
+  expect((await postJson(payload)).status).toBe(422);
+}
+
+describe("Enquiry gateway route", () => {
+  it("accepts the feedback payload", testAcceptsFeedbackPayload);
+  it("accepts the contact us payload", testAcceptsContactPayload);
+  it("accepts an update with id, data and the routing tenant", testAcceptsUpdateWithIdAndTenant);
+  it("rejects the old flat payload", testRejectsOldFlatPayload);
+  it("rejects enquiryType", testRejectsEnquiryType);
+  it("rejects an unknown type", testRejectsUnknownType);
+  it("rejects a related request without apiUrl", testRejectsRelatedRequestWithoutApiUrl);
+});

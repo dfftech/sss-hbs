@@ -1,0 +1,70 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-sor
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type: application/json
+Origin: {{$dotenv ORIGIN}}
+
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+
+### 1. Clear the cache and load it again
+POST {{hosturl}}/cache-refresh
+x-tenant-id: {{xTenantId}}
+Authorization: {{Token}}
+Origin: {{Origin}}
+
+### 2. What the cache holds now
+GET {{hosturl}}/cache-status
+x-tenant-id: {{xTenantId}}
+Authorization: {{Token}}
+Origin: {{Origin}}
+
+### 3. Cached themes
+GET {{hosturl}}/theme-data
+x-tenant-id: {{xTenantId}}
+Authorization: {{Token}}
+Origin: {{Origin}}
+
+### 4. Cached theme at a path
+GET {{hosturl}}/theme-data?query=theme.core
+x-tenant-id: {{xTenantId}}
+Authorization: {{Token}}
+Origin: {{Origin}}
+
+### 5. Cached locale files of one language (omit lang for all)
+GET {{hosturl}}/locale-lang?lang=en-US
+x-tenant-id: {{xTenantId}}
+Authorization: {{Token}}
+Origin: {{Origin}}
+
+### 6. Skip the cache: load upstream and update the cache
+GET {{hosturl}}/theme-data?cache=false
+x-tenant-id: {{xTenantId}}
+Authorization: {{Token}}
+Origin: {{Origin}}
+
+### 7. Skip the cache for company details
+GET {{hosturl}}/company-details?cache=false
+x-tenant-id: {{xTenantId}}
+Authorization: {{Token}}
+Origin: {{Origin}}
+
+### 8. Cached supported languages
+GET {{hosturl}}/support-languages
+x-tenant-id: {{xTenantId}}
+Authorization: {{Token}}
+Origin: {{Origin}}
+
+### 9. Supported languages, skip the cache
+GET {{hosturl}}/support-languages?cache=false
+x-tenant-id: {{xTenantId}}
+Authorization: {{Token}}
+Origin: {{Origin}}

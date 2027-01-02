@@ -1,0 +1,65 @@
+// enquiry.dto.ts
+// Request schema of the enquiry module: the body of POST /enquiry-save. It is the same payload api-ms takes, so Elysia
+// rejects a malformed body here, before the call is forwarded. The business rules stay in api-ms.
+// tenantId is accepted from the callers that send it and is not forwarded to api-ms.
+import { t } from "elysia";
+import type { Static } from "shared-lib-pg";
+
+const relatedRequestSchema = t.Object({
+  requestId: t.String(),
+  apiUrl: t.String(),
+});
+
+const viewportSchema = t.Object({
+  width: t.Number(),
+  height: t.Number(),
+});
+
+const metadataSchema = t.Object(
+  {
+    currentPageUrl: t.Optional(t.String()),
+    userAgent: t.Optional(t.String()),
+    viewport: t.Optional(viewportSchema),
+    branchId: t.Optional(t.String()),
+  },
+  { additionalProperties: true },
+);
+
+/** The data of an enquiry: type (feedback category) or topic (contact topic). Other keys are kept as sent. */
+const dataSchema = t.Object(
+  {
+    type: t.Optional(t.Union([t.String(), t.Null()])),
+    topic: t.Optional(t.Union([t.String(), t.Null()])),
+    metadata: t.Optional(t.Union([metadataSchema, t.Null()])),
+    relatedRequests: t.Optional(t.Union([t.Array(relatedRequestSchema), t.Null()])),
+    screenshot: t.Optional(t.Union([t.Array(t.String()), t.Null()])),
+    status: t.Optional(t.Union([t.String(), t.Null()])),
+    notes: t.Optional(t.Union([t.String(), t.Null()])),
+    branchId: t.Optional(t.Union([t.String(), t.Null()])),
+  },
+  { additionalProperties: true },
+);
+
+/**
+ * Options of the enquiry route instance. normalize false keeps the keys the schema does not list, so the save schema
+ * (additionalProperties false) rejects them with 422 instead of dropping them.
+ */
+export const ENQUIRY_ROUTES_OPTIONS = { name: "enquiry-routes", normalize: false } as const;
+
+export class EnquiryDto {
+  /** Body of POST /enquiry-save. Other top-level keys than the ones listed are rejected with 422. */
+  static readonly SaveSchema = t.Object(
+    {
+      tenantId: t.Optional(t.String()),
+      id: t.Optional(t.String()),
+      name: t.Optional(t.String()),
+      summary: t.Optional(t.String()),
+      type: t.Optional(t.Union([t.Literal("feedback"), t.Literal("contact_us")])),
+      email: t.Optional(t.String()),
+      data: t.Optional(dataSchema),
+    },
+    { additionalProperties: false },
+  );
+}
+
+export type EnquirySaveRequest = Static<typeof EnquiryDto.SaveSchema>;

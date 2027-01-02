@@ -48,7 +48,7 @@ export class AppService {
 
     const inputData = { id, ...query };
     log.info("inputData : ", inputData);
-    const url = `${MS_URLS.utils}/query-load/${id}`;
+    const url = `${MS_URLS.util}/query-load/${id}`;
     try {
       return await AppHttp.Get(url, forwarded);
     } catch (error) {
@@ -64,7 +64,7 @@ export class AppService {
     const log = readLogger();
     const params = { fileName: query.fileName, private: query.private ?? false, type: query.type };
     log.info("SSS URL proxy → util-ms", params);
-    const url = `${MS_URLS.utils}/sss-url`;
+    const url = `${MS_URLS.util}/sss-url`;
     try {
       return await AppHttp.Get(url, params);
     } catch (error) {
@@ -85,7 +85,7 @@ export class AppService {
     const params = { query };
     log.info("Media load proxy → migrations-ms", params);
 
-    const url = `${MS_URLS.migrations}/media-load`;
+    const url = `${MS_URLS.util}/media-load`;
     const fullUrl = AppHttp.FullUrl(url);
     const headers = AppHttp.Headers();
     try {
@@ -178,7 +178,7 @@ export class AppService {
     const log = readLogger();
     const params = { query: query.query };
     log.info("Content load proxy → migrations-ms", params);
-    const url = `${MS_URLS.migrations}/content-load`;
+    const url = `${MS_URLS.util}/content-load`;
     try {
       return await AppHttp.Get(url, params);
     } catch (error) {
@@ -205,7 +205,7 @@ export class AppService {
   private async FetchCompanyService(): Promise<unknown> {
     const log = readLogger();
     log.info("Company details proxy → util-ms");
-    const url = `${MS_URLS.utils}/company-details`;
+    const url = `${MS_URLS.util}/company-details`;
     const emptyParams = {};
     try {
       const respData = await AppHttp.Get(url, emptyParams);
@@ -226,7 +226,7 @@ export class AppService {
       params.lang = lang;
     }
     const headers = { ...AppHttp.Headers(), [TENANT_HEADER]: "core" };
-    const url = `${MS_URLS.utils}/site-content-get/${type}`;
+    const url = `${MS_URLS.util}/site-content-get/${type}`;
     const fullUrl = AppHttp.FullUrl(url);
     try {
       return await Http.Get(fullUrl, params, headers);
@@ -263,7 +263,7 @@ export class AppService {
     }
     const log = readLogger();
     log.info("supportLanguages cache miss or cache=false → util-ms");
-    const url = `${MS_URLS.utils}/query-load/LANG`;
+    const url = `${MS_URLS.util}/query-load/LANG`;
     const params = { active: true, isPublic: "true" };
     try {
       const reply = await AppHttp.Get(url, params);

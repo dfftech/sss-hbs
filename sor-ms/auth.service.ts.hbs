@@ -61,7 +61,7 @@ export class AuthService {
     if (!requestToken) {
       throw new AppError(ConstKeys.UNAUTHORIZED, 401);
     }
-    const url = `${MS_URLS.utils}/jwt-regenerate`;
+    const url = `${MS_URLS.util}/jwt-regenerate`;
     try {
       return await AppHttp.Get(url, {});
     } catch (error) {
@@ -75,7 +75,7 @@ export class AuthService {
   private async ForwardPost(path: string, label: string, body: Record<string, unknown>): Promise<unknown> {
     const log = readLogger();
     log.info(label, body);
-    const url = `${MS_URLS.utils}/${path}`;
+    const url = `${MS_URLS.util}/${path}`;
     try {
       return await AppHttp.Post(url, body);
     } catch (error) {

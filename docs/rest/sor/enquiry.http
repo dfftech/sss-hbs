@@ -1,0 +1,81 @@
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-sor
+@Origin = {{$dotenv ORIGIN}}
+@xTenantId = {{$dotenv TENANT}}
+@Token = {{auth.response.body.$.data.token}}
+### 0. Authenticate
+# @name auth
+POST {{$dotenv AUTH_URL}}
+Content-Type: application/json
+Origin: {{$dotenv ORIGIN}}
+
+{
+"userid": "{{$dotenv AUTH_USERID}}",
+"password": "{{$dotenv AUTH_PASSWORD}}",
+"provider": "{{$dotenv AUTH_PROVIDER}}"
+}
+
+### Enquiry gateway (sor-ms). Signed-out visitors send feedback and contact us here; api-ms stores them.
+### Body keys: id (update only), name, summary, type (feedback or contact_us), email, data. Other keys give 422.
+
+### 1. Save feedback (no id, creates)
+POST {{hosturl}}/enquiry-save
+Content-Type: application/json
+x-tenant-id: {{xTenantId}}
+Authorization: {{Token}}
+Origin: {{Origin}}
+
+{
+  "name": "Title",
+  "summary": "Title",
+  "type": "feedback",
+  "data": {
+    "metadata": {
+      "currentPageUrl": "https://dealer-np.example.com/contact",
+      "userAgent": "Brave 159.0.0.0 | Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+      "viewport": { "width": 980, "height": 794 },
+      "feedbackType": "idea"
+    },
+    "relatedRequests": [
+      { "requestId": "a6bba7da4b7b18a0-MRS", "apiUrl": "/__next.__PAGE__.txt" },
+      { "requestId": "bd03908a659c348f664ad55ee566c92d", "apiUrl": "/api/sor/load/CONSTANT_PUBLIC" }
+    ],
+    "screenshot": [
+      "https://example-bucket.s3.amazonaws.com/tenant/feedback/feedback-2026-12-18T06-29-35-608Z-f7ca45e7.jpg"
+    ],
+    "status": "new",
+    "notes": null,
+    "type": "idea"
+  }
+}
+
+### 2. Save contact us message (no id, creates)
+POST {{hosturl}}/enquiry-save
+Content-Type: application/json
+x-tenant-id: {{xTenantId}}
+Authorization: {{Token}}
+Origin: {{Origin}}
+
+{
+  "email": "dealer@admin.com",
+  "name": "UserName M",
+  "summary": "More.....",
+  "type": "contact_us",
+  "data": {
+    "topic": "billing_or_payment_question"
+  }
+}
+
+### 3. Update status and notes (with id)
+POST {{hosturl}}/enquiry-save
+Content-Type: application/json
+x-tenant-id: {{xTenantId}}
+Authorization: {{Token}}
+Origin: {{Origin}}
+
+{
+  "id": "REPLACE_WITH_ID",
+  "data": {
+    "status": "in_progress",
+    "notes": "Reproduced on iOS Safari."
+  }
+}

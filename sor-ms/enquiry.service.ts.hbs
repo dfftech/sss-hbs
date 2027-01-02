@@ -1,0 +1,24 @@
+// enquiry.service.ts
+// Forwards an enquiry save to api-ms, which stores it in the enquiries table of the tenant. AppHttp passes the token,
+// request id, tenant and branch of the request on. The tenantId key of the body is not forwarded; the tenant comes from the request headers.
+// Upstream failures are rethrown with toUpstreamError().
+import { AppHttp, readLogger } from "shared-lib-pg";
+import { MS_URLS } from "../../config";
+import { toUpstreamError } from "../../utils/upstream-error";
+import type { EnquirySaveRequest } from "./enquiry.dto";
+
+export class EnquiryService {
+  /** Posts the enquiry to api-ms /enquiry-save and returns its reply. The body is not logged: it holds contact data. */
+  async SaveService(body: EnquirySaveRequest): Promise<unknown> {
+    const log = readLogger();
+    const { tenantId: _tenantId, ...forwarded } = body;
+    const logData = { type: forwarded.type ?? "feedback", hasId: forwarded.id !== undefined };
+    log.info("Forwarding enquiry save to api-ms", logData);
+    const url = `${MS_URLS.api}/enquiry-save`;
+    try {
+      return await AppHttp.Post(url, forwarded);
+    } catch (error) {
+      throw toUpstreamError(error);
+    }
+  }
+}

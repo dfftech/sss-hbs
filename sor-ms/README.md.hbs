@@ -1,0 +1,124 @@
+# {{to_kebab_case base}}-sor-ms — API Docs
+
+REST Client (`.http`) files live under [`docs/rest`](./rest). Open them in VS Code with the
+[REST Client](https://marketplace.visualstudio.com/items?itemName=humao.REST-client) extension and
+click **Send Request** above any `###` block.
+
+Before sending, set `@authToken` at the top of the file to a valid JWT.
+
+## Migration proxy endpoints (`modules/app/app.controller.ts`)
+
+Both endpoints are thin pass-throughs to `migrations-ms`
+(`MS_URLS.util`, env `{{{base}}}_MS_UTIL_URL`). The session token,
+`request-id`, `x-tenant-id` and `x-branch-id` are forwarded automatically by `AppHttp.Get`.
+
+### `GET /media-load`
+
+Proxies to `GET {migrations}/media-load`.
+
+| Query | Type | Required | Description |
+| --- | --- | --- | --- |
+| `media` | `string` | yes | File name under the migration `media/` folder, e.g. `photo-1.jpg`, `demo.mp4`. |
+
+```http
+GET \{{hosturl}}/media-load?media=photo-1.jpg
+Authorization: \{{authToken}}
+```
+
+Returns the standard `ResponseType` envelope (`status`, `data`, `error`) as produced by
+`migrations-ms`. Path traversal values such as `../../package.json` are rejected upstream.
+
+See [`rest/media-load.http`](./rest/media-load.http).
+
+### `GET /data-load`
+
+Proxies to `GET {migrations}/data-load`.
+
+| Query | Type | Required | Description |
+| --- | --- | --- | --- |
+| `data` | `string` | yes | Dot-notation path into the migration data tree, e.g. `locales`, `locales.en-US`, `locales.en-US.app.name`. |
+
+```http
+GET \{{hosturl}}/data-load?data=locales
+Authorization: \{{authToken}}
+```
+
+Drill down by appending segments: locale (`locales.en-US`), namespace
+(`locales.en-US.app`), then key (`locales.en-US.app.name`).
+
+See [`rest/data-load.http`](./rest/data-load.http).
+
+## Cache endpoints (`modules/cache/cache.controller.ts`)
+At startup the service loads company details of every tenant, the locale files (`content-load?query=locales`),
+the themes (`content-load?query=theme`) and the supported languages (`load/LANG?active=true`, cache key `supportLanguages`) into memory. `GET /content-load` answers `theme`, `locales` and every path below `locales` (for example `locales.en-US`,
+`locales.en-US.app`, `locales.en-US.app.name`) from that cache. A path the cached tree does not contain goes upstream.
+Every cached route (`/company-details`, `/theme-data`, `/locale-lang`, `/support-languages`, `/content-load`, `/load/LANG?active=true`) takes an
+optional `cache` query param. `cache=false` skips the cached value: the data is loaded from the upstream service and the
+cache is updated with it. Without it (or `cache=true`) the cache is used as before.
+
+Both routes are open for now (no token). `POST /cache-refresh` is planned to need the privileged role (`PUBLIC_ROLE`, default `SYSTEM`).
+
+### `GET /theme-data`
+The cached themes (same data as `content-load?query=theme`). A cache miss loads them from `migrations-ms` and fills the cache.
+
+| Query | Type | Required | Description |
+| --- | --- | --- | --- |
+| `query` | `string` | no | Path in the theme tree, e.g. `theme.core` (`core` alone works too). Without it the whole tree. |
+| `cache` | `boolean` | no | `false` loads the themes upstream and updates the cache. |
+
+```http
+GET \{{hosturl}}/theme-data?query=theme.core
+```
+
+A path that the cached tree does not contain goes upstream, which gives the usual error.
+
+### `GET /locale-lang`
+The cached locale files of one language (same data as `content-load?query=locales.<lang>`).
+
+| Query | Type | Required | Description |
+| --- | --- | --- | --- |
+| `lang` | `string` | no | Locale code, e.g. `en-US`. Without it every locale is returned. |
+| `cache` | `boolean` | no | `false` loads the locales upstream and updates the cache. |
+
+```http
+GET \{{hosturl}}/locale-lang?lang=en-US
+```
+
+A language that the cached tree does not contain goes upstream, which gives the usual error.
+
+### `GET /support-languages`
+The cached supported languages (same data as `load/LANG?active=true` with `isPublic=true`), for every caller.
+
+| Query | Type | Required | Description |
+| --- | --- | --- | --- |
+| `cache` | `boolean` | no | `false` loads the languages from util-ms and updates the cache. |
+
+```http
+GET \{{hosturl}}/support-languages
+```
+
+### `POST /cache-refresh`
+Clears the cache and loads it again. Replies when the load has finished. A second call during a refresh waits for the running one.
+
+```http
+POST \{{hosturl}}/cache-refresh
+Authorization: \{{authToken}}
+```
+
+### `GET /cache-status`
+Returns what the cache holds now, without reloading.
+
+```http
+GET \{{hosturl}}/cache-status
+Authorization: \{{authToken}}
+```
+
+Both reply with `{ status: 200, data: { loadedAt, companies, hasLocales, hasTheme, hasSupportLanguages } }`.
+`companies` is the number of tenants with cached company details. See [`rest/cache.http`](./rest/cache.http).
+
+## Environments
+
+| Environment | `@hosturl` |
+| --- | --- |
+| Local | `http://localhost:{{{port}}}` |
+| Non-prod | `https://api-np.{{to_kebab_case base}}.com/api/{{to_kebab_case base}}-sor` |

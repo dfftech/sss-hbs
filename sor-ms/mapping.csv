@@ -12,6 +12,10 @@ sor-ms,{{app}}/src/modules/cache,cache.module.ts,,false,false
 sor-ms,{{app}}/src/modules/cache,cache.controller.ts,,false,false
 sor-ms,{{app}}/src/modules/cache,cache.service.ts,,false,false
 sor-ms,{{app}}/src/modules/cache,cache.store.ts,,false,false
+sor-ms,{{app}}/src/modules/enquiry,enquiry.module.ts,,false,false
+sor-ms,{{app}}/src/modules/enquiry,enquiry.controller.ts,,false,false
+sor-ms,{{app}}/src/modules/enquiry,enquiry.service.ts,,false,false
+sor-ms,{{app}}/src/modules/enquiry,enquiry.dto.ts,,false,false
 sor-ms,{{app}}/src/utils,raw-response.ts,,false,false
 sor-ms,{{app}}/src/utils,upstream-error.ts,,false,false
 sor-ms,{{app}}/src,config.ts,,true,true
@@ -21,3 +25,7 @@ sor-ms,{{app}}/docs/rest,cache.http,,false,true
 sor-ms,{{app}}/docs/rest,company-details.http,,false,true
 sor-ms,{{app}}/docs/rest,content-load.http,,false,true
 sor-ms,{{app}}/docs/rest,media-load.http,,false,true
+sor-ms,{{app}}/docs/rest,enquiry.http,,false,true
+sor-ms,{{app}}/docs,README.md,,false,true
+sor-ms,{{app}}/tests,enquiry-module.test.ts,,false,false
+sor-ms,{{app}},package.json,,true,true
