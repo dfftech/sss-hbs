@@ -20,7 +20,7 @@ export const API_BASE_URL = toAbsoluteUrl(envBaseUrl ?? "/api");
 
 const MS_PREFIX = toKebabCase(APP_NAME_KEY);
 export const MS_URLS = {
-  ai: env('MS_AI_URL') || MS_BASE_URL + '/' + MS_PREFIX + '-ai',
+  ai: readEnvData(APP_NAME_KEY, 'MS_API_URL') || API_BASE_URL + '/' + MS_PREFIX + '-ai',
   api: readEnvData(APP_NAME_KEY, 'MS_API_URL') || API_BASE_URL + '/' + MS_PREFIX + '-api',
   events: readEnvData(APP_NAME_KEY, 'MS_EVENTS_URL') || API_BASE_URL + '/' + MS_PREFIX + '-events',
   reports: readEnvData(APP_NAME_KEY, 'MS_REPORTS_URL') || API_BASE_URL + '/' + MS_PREFIX + '-reports',
