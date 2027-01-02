@@ -1,6 +1,6 @@
 import { useSignals } from "@preact/signals-react/runtime";
 import { ComingSoon, isDesktopSidebarSignal, layoutChoiceSignal, navigationLoadingSignal, PageNotFound, PermissionDenied, screenAccessSignal, SkeletonAuthForm, SkeletonPage, useCurrentPage } from "shared-lib-web";
-import { AppLayout, AsideLayout, AuthLayout } from "shared-lib-web/layout";
+import { AppLayout, AsideLayout } from "shared-lib-web/layout";
 import { Fragment, Suspense, type ReactElement } from "react";
 import { HeaderUser } from "./modules/auth/login/components/header-user.tsx";
 import { isLoggedIn } from "./modules/auth/login/hooks/service.ts";
@@ -48,11 +48,9 @@ export function App() {
   const page = useCurrentPage();
   if (!isLoggedIn.value) {
     return (
-      <AuthLayout>
-        <Suspense fallback={loginFallback}>
-          <LoginPage />
-        </Suspense>
-      </AuthLayout>
+      <Suspense fallback={loginFallback}>
+        <LoginPage />
+      </Suspense>
     );
   }
   const pageElement = readPageElement(page);

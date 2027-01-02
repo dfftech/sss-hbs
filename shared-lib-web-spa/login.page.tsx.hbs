@@ -1,13 +1,30 @@
+// login.page.tsx - full-screen sign-in: particle background, hero section on the left, sign-in card on the right.
 import { useUi } from "shared-lib-web";
 import { LoginForm } from "./components/login.form.tsx";
+import { LoginPreferences } from "./components/login.preferences.tsx";
+import { LoginHero } from "./components/login.hero.tsx";
+import { ParticleBackground } from "./components/particle-background.tsx";
+import { useLoginHero } from "./components/login.form.ts";
 
 export function LoginPage() {
   const { t } = useUi();
+  const hero = useLoginHero();
   const titleText = t("login.title");
   return (
-    <>
-      <h2 className="text-center text-lg font-semibold">{titleText}</h2>
-      <LoginForm />
-    </>
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-base-200 text-base-content transition-colors duration-200">
+      <ParticleBackground />
+      <LoginPreferences />
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-6 p-4 lg:flex-row lg:gap-10 lg:px-10">
+        <div className="flex w-full justify-center lg:w-[70%]">
+          <LoginHero logoUrl={hero.logoUrl} brand={hero.brand} title={hero.title} text={hero.text} points={hero.points} />
+        </div>
+        <main className="flex w-full justify-center lg:w-[30%]">
+          <div className="w-full min-w-[350px] max-w-[420px] rounded-3xl border border-base-300 bg-base-100/90 p-6 shadow-2xl backdrop-blur-md">
+            <h2 className="mb-6 text-center text-3xl font-bold text-primary">{titleText}</h2>
+            <LoginForm />
+          </div>
+        </main>
+      </div>
+    </div>
   );
 }

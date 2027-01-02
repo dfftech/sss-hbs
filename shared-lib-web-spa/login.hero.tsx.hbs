@@ -1,0 +1,43 @@
+// login.hero.tsx - the section beside the sign-in card: logo and shield icon on one line, then the title, the text and
+// the points.
+import { KeyRound, ShieldCheck, UserCheck } from "lucide-react";
+
+interface LoginHeroProps {
+  logoUrl: string | undefined;
+  brand: string;
+  title: string;
+  text: string;
+  points: string[];
+}
+
+/** Icons of the three points, in the order of the points. */
+const POINT_ICONS = [ShieldCheck, KeyRound, UserCheck];
+
+const POINT_CLASS = "flex items-center gap-2 rounded-full border border-base-300 bg-base-100/80 px-3 py-1.5 text-xs font-medium text-base-content";
+
+export function LoginHero({ logoUrl, brand, title, text, points }: LoginHeroProps) {
+  const logo = logoUrl ? <img src={logoUrl} alt={brand} className="h-10 w-auto" /> : <span className="text-2xl font-bold text-primary">{brand}</span>;
+  return (
+    <section className="flex w-full max-w-[420px] flex-col items-center text-center">
+      <div className="flex items-center justify-center gap-3">
+        {logo}
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
+          <ShieldCheck size={20} />
+        </span>
+      </div>
+      <h2 className="mt-6 text-2xl font-bold text-base-content">{title}</h2>
+      <p className="mt-2 text-sm text-base-content/70">{text}</p>
+      <ul className="mt-5 flex flex-wrap justify-center gap-2">
+        {points.map((point, index) => {
+          const Icon = POINT_ICONS[index];
+          return (
+            <li key={point} className={POINT_CLASS}>
+              {Icon ? <Icon size={14} className="text-primary" /> : null}
+              {point}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

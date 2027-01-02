@@ -13,11 +13,16 @@ shared-lib-web-spa,{{app}}/src,main.tsx,,false,false
 shared-lib-web-spa,{{app}}/src/modules/auth/login/components,header-user.tsx,,false,false
 shared-lib-web-spa,{{app}}/src/modules/auth/login/components,login.form.ts,,false,false
 shared-lib-web-spa,{{app}}/src/modules/auth/login/components,login.form.tsx,,false,false
+shared-lib-web-spa,{{app}}/src/modules/auth/login/components,login.hero.tsx,,false,false
+shared-lib-web-spa,{{app}}/src/modules/auth/login/components,login.preferences.ts,,false,false
+shared-lib-web-spa,{{app}}/src/modules/auth/login/components,login.preferences.tsx,,false,false
+shared-lib-web-spa,{{app}}/src/modules/auth/login/components,particle-background.tsx,,false,false
 shared-lib-web-spa,{{app}}/src/modules/auth/login/hooks,src.modules.auth.login.hooks.data.ts|data.ts,,false,false
 shared-lib-web-spa,{{app}}/src/modules/auth/login/hooks,src.modules.auth.login.hooks.service-http.ts|service-http.ts,,false,false
 shared-lib-web-spa,{{app}}/src/modules/auth/login/hooks,src.modules.auth.login.hooks.service.ts|service.ts,,false,false
 shared-lib-web-spa,{{app}}/src/modules/auth/login/hooks,src.modules.auth.login.hooks.types.ts|types.ts,,false,false
 shared-lib-web-spa,{{app}}/src/modules/auth/login/hooks,src.modules.auth.login.hooks.validation.ts|validation.ts,,false,false
+shared-lib-web-spa,{{app}}/src/modules/auth/login/hooks,src.modules.auth.login.hooks.preferences.ts|preferences.ts,,false,false
 shared-lib-web-spa,{{app}}/src/modules/auth/login,login.page.tsx,,false,false
 shared-lib-web-spa,{{app}}/src/modules/dashboard,dashboard.page.ts,,false,false
 shared-lib-web-spa,{{app}}/src/modules/dashboard,dashboard.page.tsx,,false,false

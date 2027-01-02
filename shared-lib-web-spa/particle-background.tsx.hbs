@@ -1,0 +1,152 @@
+// particle-background.tsx - animated dots and lines behind the login screen (same look as botnbolt-auth-mf, without
+// the automotive icons). The colors follow the theme: blue on a dark theme, grey on a light theme.
+import { useSignals } from "@preact/signals-react/runtime";
+import { useEffect, useRef } from "react";
+import { isDarkThemeSignal } from "shared-lib-web";
+
+interface ParticleColors {
+  dot: string;
+  line: string;
+  density: number;
+}
+
+const DARK_COLORS: ParticleColors = { dot: "rgba(56, 189, 248, 0.4)", line: "rgba(56, 189, 248, 0.15)", density: 12000 };
+const LIGHT_COLORS: ParticleColors = { dot: "#cbd5e1", line: "rgba(148, 163, 184, 0.3)", density: 15000 };
+const LINK_DISTANCE = 150;
+const MOUSE_DISTANCE = 200;
+
+class Particle {
+  x: number;
+  y: number;
+  size: number;
+  speedX: number;
+  speedY: number;
+  maxOpacity: number;
+  opacity = 0;
+
+  constructor(width: number, height: number) {
+    this.x = Math.random() * width;
+    this.y = Math.random() * height;
+    this.size = Math.random() * 2 + 1;
+    this.speedX = (Math.random() - 0.5) * 0.4;
+    this.speedY = (Math.random() - 0.5) * 0.4;
+    this.maxOpacity = Math.random() * 0.5 + 0.2;
+  }
+
+  /** Moves the dot, wraps it at the edges and pushes it away from the mouse. */
+  update(width: number, height: number, mouseX: number, mouseY: number): void {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    if (this.opacity < this.maxOpacity) {
+      this.opacity += 0.01;
+    }
+    if (this.x > width + 50) this.x = -50;
+    if (this.x < -50) this.x = width + 50;
+    if (this.y > height + 50) this.y = -50;
+    if (this.y < -50) this.y = height + 50;
+    const dx = mouseX - this.x;
+    const dy = mouseY - this.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    if (distance < MOUSE_DISTANCE && distance > 0) {
+      const force = (MOUSE_DISTANCE - distance) / MOUSE_DISTANCE;
+      this.x -= (dx / distance) * force * 0.8;
+      this.y -= (dy / distance) * force * 0.8;
+    }
+  }
+}
+
+function createParticles(width: number, height: number, colors: ParticleColors): Particle[] {
+  const count = Math.floor((width * height) / colors.density);
+  const particles: Particle[] = [];
+  for (let index = 0; index < count; index += 1) {
+    const particle = new Particle(width, height);
+    particles.push(particle);
+  }
+  return particles;
+}
+
+function drawFrame(context: CanvasRenderingContext2D, particles: Particle[], colors: ParticleColors, width: number, height: number): void {
+  context.clearRect(0, 0, width, height);
+  for (const particle of particles) {
+    context.globalAlpha = particle.opacity;
+    context.fillStyle = colors.dot;
+    context.beginPath();
+    context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.strokeStyle = colors.line;
+  context.lineWidth = 0.5;
+  for (let first = 0; first < particles.length; first += 1) {
+    for (let second = first + 1; second < particles.length; second += 1) {
+      const dx = particles[first].x - particles[second].x;
+      const dy = particles[first].y - particles[second].y;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      if (distance < LINK_DISTANCE) {
+        const fade = Math.min(particles[first].opacity, particles[second].opacity);
+        context.globalAlpha = (1 - distance / LINK_DISTANCE) * fade * 0.8;
+        context.beginPath();
+        context.moveTo(particles[first].x, particles[first].y);
+        context.lineTo(particles[second].x, particles[second].y);
+        context.stroke();
+      }
+    }
+  }
+  context.globalAlpha = 1;
+}
+
+/** Starts the animation on the canvas; returns the function that stops it. */
+function startAnimation(canvas: HTMLCanvasElement, colors: ParticleColors): () => void {
+  const context = canvas.getContext("2d");
+  if (context === null) {
+    return () => undefined;
+  }
+  const mouse = { x: -1000, y: -1000 };
+  let particles: Particle[] = [];
+  let frameId = 0;
+
+  function resize(): void {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    particles = createParticles(canvas.width, canvas.height, colors);
+  }
+
+  function onMouseMove(event: MouseEvent): void {
+    mouse.x = event.clientX;
+    mouse.y = event.clientY;
+  }
+
+  function animate(): void {
+    for (const particle of particles) {
+      particle.update(canvas.width, canvas.height, mouse.x, mouse.y);
+    }
+    drawFrame(context as CanvasRenderingContext2D, particles, colors, canvas.width, canvas.height);
+    frameId = requestAnimationFrame(animate);
+  }
+
+  window.addEventListener("resize", resize);
+  window.addEventListener("mousemove", onMouseMove);
+  resize();
+  animate();
+  return function stop(): void {
+    window.removeEventListener("resize", resize);
+    window.removeEventListener("mousemove", onMouseMove);
+    cancelAnimationFrame(frameId);
+  };
+}
+
+export function ParticleBackground() {
+  useSignals();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const isDark = isDarkThemeSignal.value;
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (canvas === null) {
+      return undefined;
+    }
+    const colors = isDark ? DARK_COLORS : LIGHT_COLORS;
+    return startAnimation(canvas, colors);
+  }, [isDark]);
+
+  return <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 z-0 h-full w-full bg-transparent" aria-hidden />;
+}

@@ -1,15 +1,29 @@
+import { Eye, EyeOff } from "lucide-react";
 import { TypeButton, TypeInput, TypeSwitch } from "shared-lib-web";
 import { useLoginForm } from "./login.form.ts";
 
+/** Inputs of the card. The error text sits under the input so the eye button stays on the input. */
+const FIELD_WRAPPER_CLASS = "relative [&_.fieldset]:pb-0 [&_input]:rounded-md [&_input]:bg-base-100 [&_p]:absolute [&_p]:top-full [&_p]:mt-0.5 [&_p]:w-full";
+const FIELD_ACTION_CLASS = "absolute end-0 bottom-0 flex h-12 items-center pe-3 text-base-content/50 transition-colors hover:text-base-content";
+const SUBMIT_CLASS = "w-full rounded-md text-sm font-medium shadow-lg shadow-primary/20 transition-all duration-200 hover:scale-[1.01] active:scale-[0.99]";
+
 export function LoginForm() {
-  const { emailProps, passwordProps, rememberProps, submitProps, hintText, onSubmit } = useLoginForm();
+  const { emailProps, passwordProps, rememberProps, submitProps, hintText, isPasswordVisible, onTogglePassword, onSubmit } = useLoginForm();
+  const eyeIcon = isPasswordVisible ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />;
   return (
-    <form className="flex flex-col gap-2" onSubmit={onSubmit} noValidate>
-      <TypeInput {...emailProps} />
-      <TypeInput {...passwordProps} />
+    <form className="space-y-5" onSubmit={onSubmit} noValidate>
+      <div className={FIELD_WRAPPER_CLASS}>
+        <TypeInput {...emailProps} size="lg" />
+      </div>
+      <div className={FIELD_WRAPPER_CLASS}>
+        <TypeInput {...passwordProps} size="lg" />
+        <button type="button" onClick={onTogglePassword} className={FIELD_ACTION_CLASS}>
+          {eyeIcon}
+        </button>
+      </div>
       <TypeSwitch {...rememberProps} />
-      <TypeButton {...submitProps} />
-      <p className="text-center text-sm opacity-70">{hintText}</p>
+      <TypeButton {...submitProps} className={SUBMIT_CLASS} />
+      <p className="text-center text-sm text-base-content/60">{hintText}</p>
     </form>
   );
 }

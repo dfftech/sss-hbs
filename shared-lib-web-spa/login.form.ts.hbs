@@ -1,5 +1,8 @@
 import { ConstKeys } from "dff-util";
+import { useSignals } from "@preact/signals-react/runtime";
 import {
+  isDarkThemeSignal,
+  readLogoUrl,
   ShowToast,
   translate,
   useUi,
@@ -8,8 +11,10 @@ import {
   type TypeInputProps,
   type TypeSwitchProps,
 } from "shared-lib-web";
-import type { FormEventHandler } from "react";
+import { useState, type FormEventHandler } from "react";
 import { useForm, type Control } from "react-hook-form";
+import { companySignal } from "../../../../app-init/app-init-signals.ts";
+import { config } from "../../../../config.ts";
 import { getDefaultLogin } from "../hooks/data.ts";
 import { loginCall, loginIsLoading } from "../hooks/service-http.ts";
 import { startSession } from "../hooks/service.ts";
@@ -22,6 +27,8 @@ export interface LoginFormModel {
   rememberProps: TypeSwitchProps<LoginType>;
   submitProps: TypeButtonProps;
   hintText: string;
+  isPasswordVisible: boolean;
+  onTogglePassword: () => void;
   onSubmit: FormEventHandler<HTMLFormElement>;
 }
 
@@ -46,11 +53,12 @@ function buildEmailProps(control: Control<LoginType>, t: TranslateFunction): Typ
   };
 }
 
-function buildPasswordProps(control: Control<LoginType>, t: TranslateFunction): TypeInputProps<LoginType> {
+function buildPasswordProps(control: Control<LoginType>, t: TranslateFunction, isVisible: boolean): TypeInputProps<LoginType> {
+  const inputType = isVisible ? "text" : "password";
   return {
     control: control,
     name: "password",
-    type: "password",
+    type: inputType,
     autoComplete: "current-password",
     label: t("login.password"),
     rules: loginValidation.password,
@@ -72,13 +80,52 @@ export function useLoginForm(): LoginFormModel {
   const form = useForm<LoginType>(formOptions);
   const isLoading = loginIsLoading.value;
   const onSubmit = form.handleSubmit(handleLoginSubmit);
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const onTogglePassword = () => setIsPasswordVisible(!isPasswordVisible);
 
   return {
     emailProps: buildEmailProps(form.control, t),
-    passwordProps: buildPasswordProps(form.control, t),
+    passwordProps: buildPasswordProps(form.control, t, isPasswordVisible),
     rememberProps: buildRememberProps(form.control, t),
     submitProps: buildSubmitProps(t, isLoading),
     hintText: t("login.hint"),
+    isPasswordVisible: isPasswordVisible,
+    onTogglePassword: onTogglePassword,
     onSubmit: onSubmit,
+  };
+}
+
+export interface LoginHeroModel {
+  logoUrl: string | undefined;
+  brand: string;
+  title: string;
+  text: string;
+  points: string[];
+}
+
+/** Text of a key; the default when the language file has no such key (the key itself comes back). */
+function readText(t: TranslateFunction, key: string, fallback: string): string {
+  const text = t(key);
+  return text === key ? fallback : text;
+}
+
+/** Logo, title, text and points of the section beside the card. */
+export function useLoginHero(): LoginHeroModel {
+  useSignals();
+  const { t } = useUi();
+  const source = companySignal.value;
+  const details = source !== null && "data" in source ? source.data : source;
+  const logoUrl = readLogoUrl(isDarkThemeSignal.value, details);
+  const points = [
+    readText(t, "login.heroSessions", "Secure sessions"),
+    readText(t, "login.heroAccess", "Role-based access"),
+    readText(t, "login.heroTenants", "Tenant isolation"),
+  ];
+  return {
+    logoUrl: logoUrl,
+    brand: config.appNameKey,
+    title: readText(t, "login.heroTitle", "Tenant management"),
+    text: readText(t, "login.heroText", "Sign in to manage tenants, profiles and settings of your workspace."),
+    points: points,
   };
 }

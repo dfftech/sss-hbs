@@ -1,0 +1,115 @@
+// login.preferences.ts - logic of the Preferences button and dialog (language and theme).
+import { useEffect, type ChangeEvent, type MouseEvent } from "react";
+import { useSignals } from "@preact/signals-react/runtime";
+import { changeLanguage, useUi, type LanguageOption, type ThemeMode, type TranslateFunction } from "shared-lib-web";
+import {
+  SYSTEM_THEME_CHOICE,
+  chooseThemeChoice,
+  preferencesOpenSignal,
+  readSystemTheme,
+  readThemeName,
+  startSystemThemeSync,
+  themeChoiceSignal,
+  themeMenuOpenSignal,
+} from "../hooks/preferences.ts";
+
+export interface ThemeModeOption {
+  mode: ThemeMode;
+  label: string;
+  swatchTheme: string;
+}
+
+export interface LoginPreferencesModel {
+  title: string;
+  subtitle: string;
+  languageLabel: string;
+  themeLabel: string;
+  systemLabel: string;
+  systemChoice: string;
+  isOpen: boolean;
+  isThemeMenuOpen: boolean;
+  languageOptions: LanguageOption[];
+  currentLanguage: string;
+  modeOptions: ThemeModeOption[];
+  currentTheme: string;
+  themeSwatch: string;
+  themeButtonLabel: string;
+  onToggle: () => void;
+  onClose: () => void;
+  onChooseLanguage: (event: ChangeEvent<HTMLSelectElement>) => void;
+  onToggleThemeMenu: () => void;
+  onChooseTheme: (event: MouseEvent<HTMLButtonElement>) => void;
+}
+
+const RUN_ONCE: never[] = [];
+
+export function togglePreferences(): void {
+  preferencesOpenSignal.value = !preferencesOpenSignal.value;
+}
+
+export function closePreferences(): void {
+  preferencesOpenSignal.value = false;
+}
+
+export function chooseLanguage(event: ChangeEvent<HTMLSelectElement>): void {
+  const languageCode = event.currentTarget.value;
+  void changeLanguage(languageCode);
+}
+
+export function toggleThemeMenu(): void {
+  themeMenuOpenSignal.value = !themeMenuOpenSignal.value;
+}
+
+/** The entry (its data-theme-name: "system", "light" or "dark") is applied at once and the menu closes. */
+export function chooseTheme(event: MouseEvent<HTMLButtonElement>): void {
+  const choiceName = event.currentTarget.dataset.themeName;
+  if (!choiceName) {
+    return;
+  }
+  chooseThemeChoice(choiceName);
+  themeMenuOpenSignal.value = false;
+}
+
+/** Text of a key; the default when the language file has no such key (the key itself comes back). */
+function readText(t: TranslateFunction, key: string, fallback: string): string {
+  const text = t(key);
+  return text === key ? fallback : text;
+}
+
+export function useLoginPreferences(): LoginPreferencesModel {
+  useSignals();
+  const { t, languages, locale } = useUi();
+  useEffect(startSystemThemeSync, RUN_ONCE);
+  const systemLabel = readText(t, "system", "System");
+  const lightLabel = readText(t, "light", "Light");
+  const darkLabel = readText(t, "dark", "Dark");
+  const themeChoice = themeChoiceSignal.value;
+  const isSystemChoice = themeChoice === SYSTEM_THEME_CHOICE;
+  const modeOptions: ThemeModeOption[] = [
+    { mode: "light", label: lightLabel, swatchTheme: readThemeName("light") },
+    { mode: "dark", label: darkLabel, swatchTheme: readThemeName("dark") },
+  ];
+  const activeMode = isSystemChoice ? readSystemTheme() : (themeChoice as ThemeMode);
+  const activeLabel = activeMode === "dark" ? darkLabel : lightLabel;
+  return {
+    title: readText(t, "preferences", "Preferences"),
+    subtitle: readText(t, "languageAndTheme", "Language and theme"),
+    languageLabel: readText(t, "language", "Language"),
+    themeLabel: readText(t, "theme", "Theme"),
+    systemLabel: systemLabel,
+    systemChoice: SYSTEM_THEME_CHOICE,
+    isOpen: preferencesOpenSignal.value,
+    isThemeMenuOpen: themeMenuOpenSignal.value,
+    languageOptions: languages,
+    currentLanguage: locale,
+    modeOptions: modeOptions,
+    currentTheme: themeChoice,
+    themeSwatch: readThemeName(activeMode),
+    themeButtonLabel: isSystemChoice ? systemLabel : activeLabel,
+    onToggle: togglePreferences,
+    onClose: closePreferences,
+    onChooseLanguage: chooseLanguage,
+    onToggleThemeMenu: toggleThemeMenu,
+    onChooseTheme: chooseTheme,
+  };
+}
