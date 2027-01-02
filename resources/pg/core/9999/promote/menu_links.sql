@@ -36,3 +36,6 @@ VALUES ('ADMIN_SUPPORT_CONTACT_MESSAGES', TRUE, '/contact', 'MailExclamationPoin
 
 INSERT INTO menu_links (id, active, href, icon, menu_group_id, name, name_lang, priority, persona)
 VALUES ('ADMIN_ADMINISTRATOR_PROFILE_ACCESS', TRUE, '/role-assignor', 'UserRoundPen', 'ADMIN_ADMINISTRATOR', 'Profile Access', '{"en-US":"Profile Access"}'::jsonb, 2, 'admin') ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO menu_links (id, active, href, icon, menu_group_id, name, name_lang, priority, persona)
+VALUES ('ADMIN_DEVELOP_CACHE_RELOAD', TRUE, '/cache-reload', 'RefreshCw', 'ADMIN_DEVELOP', 'Cache Reload', '{"en-US":"Cache Reload"}'::jsonb, 2, 'admin') ON CONFLICT (id) DO NOTHING;

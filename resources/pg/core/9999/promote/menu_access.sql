@@ -36,3 +36,6 @@ VALUES ('ADMIN_ADMIN_ADMIN_SUPPORT_CONTACT_MESSAGES', 'admin', 'ADMIN_ADMIN', 'A
 
 INSERT INTO menu_access (id, persona, menu_role_id, menu_link_id, "read", "create", "update", "delete")
 VALUES ('ADMIN_ADMIN_ADMIN_ADMINISTRATOR_PROFILE_ACCESS', 'admin', 'ADMIN_ADMIN', 'ADMIN_ADMINISTRATOR_PROFILE_ACCESS', TRUE, TRUE, TRUE, TRUE) ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO menu_access (id, persona, menu_role_id, menu_link_id, "read", "create", "update", "delete")
+VALUES ('ADMIN_ADMIN_ADMIN_DEVELOP_CACHE_RELOAD', 'admin', 'ADMIN_ADMIN', 'ADMIN_DEVELOP_CACHE_RELOAD', TRUE, TRUE, TRUE, TRUE) ON CONFLICT (id) DO NOTHING;
