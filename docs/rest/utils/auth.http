@@ -23,7 +23,7 @@ Content-Type: application/json
 
 {
   "userid": "admin@admin.com",
-  "password": "YWRtaW4=",
+  "password": "U3dhbjEyMzQ=",
   "provider": "password"
 }
 
@@ -36,7 +36,7 @@ Content-Type: application/json
 
 {
   "userid": "new@user.com",
-  "password": "YWRtaW4=",
+  "password": "YWRtaW4=", // admin
   "name": "New User",
   "persona": "user",
   "provider": "password",
