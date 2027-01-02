@@ -7,8 +7,9 @@
 ### 0. Authenticate
 # @name auth
 POST {{$dotenv AUTH_URL}}
-Content-Type:application/json
+Content-Type: application/json
 Origin: {{$dotenv ORIGIN}}
+
 {
 "userid": "{{$dotenv AUTH_USERID}}",
 "password": "{{$dotenv AUTH_PASSWORD}}",
