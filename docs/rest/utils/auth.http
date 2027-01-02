@@ -22,7 +22,7 @@ x-tenant-id: {{xTenantId}}
 Content-Type: application/json
 
 {
-  "userid": "super@admin.com",
+  "userid": "admin@admin.com",
   "password": "YWRtaW4=",
   "provider": "password"
 }
