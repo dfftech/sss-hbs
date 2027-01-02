@@ -1,0 +1,1 @@
+UPDATE app_settings SET data = '{"app_name":"YourAppName","company_name":"YourBrandName","logo_url":"https://www.w3.org/Icons/w3c_home.png","logo_dark_url":"https://www.w3.org/Icons/w3c_home.png","favicon_url":"https://www.w3.org/favicon.ico"}'::jsonb WHERE id = 'branding_company';
