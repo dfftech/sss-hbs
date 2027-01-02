@@ -1,4 +1,4 @@
-@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-utils
+@hosturl = {{$dotenv HOST_URL}}/{{$dotenv BASE_NAME}}-util
 @Origin = {{$dotenv ORIGIN}}
 @xTenantId = {{$dotenv TENANT}}
 @Token = {{auth.response.body.$.data.token}}
