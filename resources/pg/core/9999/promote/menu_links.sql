@@ -136,21 +136,6 @@ VALUES
   'admin'
 ),
 (
-  'ADMIN_SETTINGS_LOGS',
-  now(),
-  'System',
-  now(),
-  'System',
-  TRUE,
-  '/opensearch-logs',
-  'Logs',
-  'ADMIN_SETTINGS',
-  'OpenSearch Logs',
-  '{"en-US":"OpenSearch Logs"}'::jsonb,
-  12,
-  'admin'
-),
-(
   'ADMIN_SETTINGS_DATABASE_MIGRATIONS',
   now(),
   'System',
